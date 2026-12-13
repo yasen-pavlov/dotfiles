@@ -2,6 +2,16 @@
 
 ### Utils ###
 
+# oh-my-zsh plugins (docker, rust) generate completions here; oh-my-zsh.sh would
+# add it to fpath, antidote does not. Must precede compinit (run by zsh-utils).
+fpath=("$ZSH_CACHE_DIR/completions" $fpath)
+
+# zsh-utils' completion plugin skips compinit on dumb terminals, but oh-my-zsh
+# plugins still call compdef. -D: no dump, so the main dump stays complete.
+if [[ $TERM == dumb ]]; then
+  autoload -Uz compinit && compinit -i -D
+fi
+
 ###os specific
 
 # linux
@@ -78,9 +88,6 @@ eval "$(nodenv init -)"
 
 # atuin
 eval "$(atuin init zsh)"
-
-# initialize completions
-compinit
 
 # Fix slowness of pastes with zsh-syntax-highlighting.zsh
 pasteinit() {
