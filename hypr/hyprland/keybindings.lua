@@ -210,6 +210,11 @@ return function(p)
 		hl.dsp.exec_cmd("noctalia msg wallpaper-random"),
 		{ description = "Random wallpaper" }
 	)
+	hl.bind(
+		mod .. " + U",
+		hl.dsp.exec_cmd("noctalia msg panel-toggle muty/tern:sheet"),
+		{ description = "Tern: who needs me (triage sheet)" }
+	)
 
 	-- 12. Display
 	hl.bind(
