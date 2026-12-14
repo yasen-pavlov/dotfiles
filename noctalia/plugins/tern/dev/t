@@ -1,0 +1,22 @@
+#!/bin/bash
+# The tern CLI against the ISOLATED test instance only. Never run tern without it here:
+# an agent's shell sits in a pane of the user's real Tern, whose TERN_* variables would
+# otherwise point every command at it.
+#
+#   t                 start a test window (control endpoint $B/ctl.sock)
+#   t <args…>         any tern command against the test daemon
+. "$(dirname "$0")/env.sh"
+mkdir -p "$B/cfg" "$B/cache" "$B/state" "$B/data" "$B/logs/tern" "$B/work" "$RUN"
+chmod 700 "$RUN"
+[ -f "$B/cfg/settings.json" ] || printf '{"agent_command":"%s"}\n' "$B/bin/fake-agent.sh" > "$B/cfg/settings.json"
+ENV=(env -u TERN_ACP -u TERN_BLOB_DIR -u TERN_COMPLETE -u TERN_EXE -u TERN_IDENTITY -u TERN_LENSES
+	-u TERN_PANE -u TERN_PANE_SOCKET -u TERN_WINDOW_KEY -u TERN_WINDOW_SOCKET
+	-u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u DBUS_SESSION_BUS_ADDRESS
+	TERN_CONFIG_DIR="$B/cfg" TERN_DAEMON_SOCKET="$RUN/tern/daemon.sock"
+	XDG_CACHE_HOME="$B/cache" XDG_STATE_HOME="$B/state" XDG_DATA_HOME="$B/data" XDG_RUNTIME_DIR="$RUN"
+	STENCIL_LOG_DIR="$B/logs/tern" STENCIL_LOG="warn,stencil=info,tern::plugin=debug"
+	WAYLAND_DISPLAY="$(nested_wayland)")
+if [ $# -eq 0 ]; then
+	exec "${ENV[@]}" "$TERN_BIN" --control "$B/ctl.sock" --dir "$B/work"
+fi
+exec "${ENV[@]}" "$TERN_BIN" "$@"

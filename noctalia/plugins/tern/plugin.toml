@@ -1,0 +1,115 @@
+# Tern in the bar: which Tern agents need you, which are working, which finished unseen,
+# across all Tern sessions and connected hosts, and commands to act on them.
+#
+# Data comes from the Tern plugin `noctalia-bridge` (dotfiles tern/plugins/noctalia-bridge):
+# every load of it in a Tern window writes snapshot v1 to
+# $XDG_RUNTIME_DIR/tern-noctalia/<pid>.<key>.<gen>.json and pokes this plugin with
+# `noctalia msg plugin muty/tern:link all changed`; commands are JSON lines appended to the
+# same generation's .cmd file.
+#
+#   link  (service)   the only entry that reads files or runs `tern inspect`; publishes state
+#                     "link" for every view. Views use lib/ (model, commands) and nothing else.
+#   bar   (widget)    the capsule: names the longest waiter, counts the rest (board 2)
+#   panel (panel)     "Needs you" band, then sessions in Tern's order (boards 3-5)
+#   sheet (panel)     the keyboard triage sheet (board 7), opened by
+#                     `noctalia msg panel-toggle muty/tern:sheet` (Super+U)
+#   menu  (panel)     the capsule's right-click menu (bar widgets have no native menu)
+#   t     (launcher)  /t: find a session, tab or agent, or start one with the typed prompt
+
+id = "muty/tern"
+name = "Tern"
+version = "0.1.0"
+# 33: ui.scroll revealKey. Also used: tooltips on containers 32, getColor 31, panel context
+# menus 28, argv runAsync 24, require 22, panel frame ticks 18, service onExit 17, widget
+# action defaults 14, capture keys 13, nowMs 12.
+plugin_api = 33
+author = "muty"
+license = "MIT"
+dependencies = ["sh"]
+tags = ["bar", "panel", "launcher", "service", "development"]
+icon = "terminal-2"
+description = "Tern agents in the bar: who needs you, what's working, what finished unseen, across sessions and hosts."
+
+[[setting]]
+key = "command"
+type = "string"
+label_key = "settings.command.label"
+description_key = "settings.command.description"
+default = "~/.local/opt/tern/tern"
+
+[[setting]]
+key = "hide_when_not_running"
+type = "bool"
+label_key = "settings.hide_when_not_running.label"
+description_key = "settings.hide_when_not_running.description"
+default = false
+
+[[service]]
+id = "link"
+entry = "service.luau"
+
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  # Middle is freed from the built-in "open widget settings" so onMiddleClick fires.
+  [widget.actions]
+  middle = "none"
+
+# Board 3: 460 x 880 on screen = 383 x 733 at ui_scale 1.2. Every letter key comes twice: the
+# US keysym and the same physical key on the Bulgarian phonetic layout (Noctalia matches plain
+# chords by keysym).
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 383
+height = 733
+placement = "floating"
+position = "auto"
+open_near_click = true
+keyboard_focus = "exclusive"
+capture_keys = [
+  "Up", "Down", "Tab", "Shift+Tab", "ISO_Left_Tab", "Shift+ISO_Left_Tab", "Return", "KP_Enter", "Ctrl+Return",
+  "space", "Escape", "slash",
+  "j", "k", "l", "Shift+l", "Shift+L", "x", "Shift+x", "Shift+X", "n", "Shift+r", "Shift+R",
+  "Cyrillic_shorti", "Cyrillic_ka", "Cyrillic_el", "Cyrillic_softsign", "Shift+Cyrillic_softsign", "Shift+U045D", "U045D",
+  "Shift+Cyrillic_el", "Shift+Cyrillic_EL", "Cyrillic_EL",
+  "Cyrillic_en", "Shift+Cyrillic_er", "Shift+Cyrillic_ER", "Cyrillic_ER",
+]
+
+# Board 7 without the reply layer: 720 px wide under the bar. A [[panel]], not a [[layer]]:
+# in Noctalia 5.7 a layer shown from IPC gets the keyboard but delivers only text and Enter
+# to a focused ui.input, never Tab, Shift+Tab, Esc or arrows. Height fits a 280-character
+# question at 16 px.
+[[panel]]
+id = "sheet"
+entry = "sheet.luau"
+width = 600
+height = 262
+placement = "floating"
+position = "top_center"
+keyboard_focus = "exclusive"
+capture_keys = [
+  "Up", "Down", "Tab", "Shift+Tab", "ISO_Left_Tab", "Shift+ISO_Left_Tab", "Return", "KP_Enter", "Escape",
+  "j", "k", "x", "Cyrillic_shorti", "Cyrillic_ka", "Cyrillic_softsign",
+]
+
+# The capsule's right-click menu: a small floating panel at the click, drawn like
+# Noctalia's own context menu. Height fits the longest menu (header and 4 entries).
+[[panel]]
+id = "menu"
+entry = "menu.luau"
+width = 192
+height = 160
+placement = "floating"
+position = "auto"
+open_near_click = true
+keyboard_focus = "exclusive"
+capture_keys = ["Up", "Down", "Return", "KP_Enter", "Escape", "j", "k", "Cyrillic_shorti", "Cyrillic_ka"]
+
+[[launcher_provider]]
+id = "t"
+entry = "launcher.luau"
+prefix = "t"
+glyph = "terminal-2"

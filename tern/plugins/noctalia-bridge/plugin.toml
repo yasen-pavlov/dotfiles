@@ -1,0 +1,7 @@
+schema = 1
+id = "noctalia-bridge"
+name = "Noctalia bridge"
+version = "1.0.0"
+description = "Publishes this window's agents, shells and tabs for the Noctalia bar (muty/tern) and runs its commands."
+icon = "sparkle"
+window = "window.luau"
