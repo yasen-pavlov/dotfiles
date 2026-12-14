@@ -52,6 +52,31 @@ hl.window_rule({
 	workspace = "3",
 })
 
+-- Le Mans Ultimate → always workspace 4, also when the scratchpad with its
+-- companions (below) is showing while the game starts.
+hl.window_rule({
+	match = { class = "^steam_app_2399420$" },
+	workspace = "4",
+})
+
+-- Sim rig companions (Coach Dave Delta, Mulsanne) → open in the scratchpad without
+-- taking the focus, so they come up beside a fullscreen game (Mod+S shows them).
+-- Main windows only: Delta's troubleshooting window opens where it is started.
+hl.window_rule({
+	match = { class = "^steam_proton$", title = "^Coach Dave Delta$" },
+	workspace = "special:magic silent",
+})
+-- Delta asks to be activated as it opens; with focus_on_activate that would show the
+-- scratchpad, and whatever starts next (the game) would open inside it.
+hl.window_rule({
+	match = { class = "^steam_proton$", title = "^Coach Dave Delta$" },
+	suppress_event = "activate activatefocus",
+})
+hl.window_rule({
+	match = { class = "^lm-overlay$", title = "^Mulsanne$" },
+	workspace = "special:magic silent",
+})
+
 -- UT99 / OldUnreal: float at exactly the output size. The engine's exclusive
 -- fullscreen hard-crashes on Wayland's async fullscreen ("Inconsistent SDL
 -- window flags"; no SDL/engine-side fix exists — SDL_VIDEO_SYNC_WINDOW_OPERATIONS
