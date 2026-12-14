@@ -83,9 +83,10 @@ ctl() {
 # re-created with new ids. So: the CLI sees a window and at least one session, and, while the
 # bridge is linked, the newest snapshot has exactly the CLI's sessions and every block of its
 # tabs (on a fresh daemon: one session Default whose only block is the snapshot's only pane).
+# tern_attached [inspect timeout in seconds, default 5]
 tern_attached() {
 	local cli f
-	cli=$(timeout 5 "$B/bin/t" inspect --json 2>/dev/null) || return 1
+	cli=$(timeout "${1:-5}" "$B/bin/t" inspect --json 2>/dev/null) || return 1
 	jq -e 'any(.clients[]; .kind == "window") and (.sessions | length) > 0' <<< "$cli" > /dev/null 2>&1 || return 1
 	[ -e "$B/cfg/plugins/noctalia-bridge.path" ] || return 0
 	f=$(python3 "$DEV/snap.py" "$SNAPDIR" main)
@@ -94,13 +95,16 @@ tern_attached() {
 		and ([$cli.sessions[].tabs[].blocks[].id] - [.panes[].pane] == [])' "$f" > /dev/null 2>&1
 }
 
-# wait_attached <seconds> <who>: after starting a test window, wait until tern_attached;
+# wait_attached <seconds> <who>: after starting a test window, wait until tern_attached, at
+# most <seconds> of wall-clock time (one attempt's `inspect` gets what is left, at least 1 s);
 # on timeout say so on stderr and return 1.
 wait_attached() {
-	local n=$(( $1 * 10 ))
-	until tern_attached; do
-		n=$((n - 1))
-		if [ $n -le 0 ]; then
+	local deadline=$(( ${EPOCHREALTIME/[.,]/} / 1000 + $1 * 1000 )) left
+	while :; do
+		left=$(( (deadline - ${EPOCHREALTIME/[.,]/} / 1000 + 999) / 1000 ))
+		[ "$left" -lt 1 ] && left=1
+		tern_attached "$left" && return 0
+		if [ $(( ${EPOCHREALTIME/[.,]/} / 1000 )) -ge "$deadline" ]; then
 			echo "$2: timed out waiting for the test window to attach to its daemon (CLI and bridge disagree)" >&2
 			return 1
 		fi

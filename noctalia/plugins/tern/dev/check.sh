@@ -379,7 +379,10 @@ else
 fi
 wait_until 30 test -S "$B/ctl.sock"
 # The daemon kept running, so the new window attaches at once; the checks below use its ids.
-wait_attached 30 "check 6"
+if ! wait_attached 30 "check 6"; then
+	echo "FAIL 0 harness: the window restarted in check 6 did not attach to its daemon"
+	exit 1
+fi
 if [ -n "$NEWCMD" ] && wait_until 10 sh -c "jq -e '.results[]|select(.id==\"c11-first\")' '${NEWCMD%.cmd}.json'"; then
 	pass 11 first-command-after-load
 else
