@@ -75,3 +75,35 @@ nmsg() {
 ctl() {
 	"$B/bin/t" ctl --control "$B/ctl.sock" "$@" 2>/dev/null
 }
+
+# tern_attached: a test window is attached to the daemon and the bridge publishes the daemon's
+# ids. Since Tern 0.9.55 a window that has to spawn its daemon first runs for about 0.8 s on a
+# provisional start session (session 1, pane 2) and publishes it through the bridge, while the
+# CLI answers "no sessions"; once attached ("daemon attached" in its log) the start session is
+# re-created with new ids. So: the CLI sees a window and at least one session, and, while the
+# bridge is linked, the newest snapshot has exactly the CLI's sessions and every block of its
+# tabs (on a fresh daemon: one session Default whose only block is the snapshot's only pane).
+tern_attached() {
+	local cli f
+	cli=$(timeout 5 "$B/bin/t" inspect --json 2>/dev/null) || return 1
+	jq -e 'any(.clients[]; .kind == "window") and (.sessions | length) > 0' <<< "$cli" > /dev/null 2>&1 || return 1
+	[ -e "$B/cfg/plugins/noctalia-bridge.path" ] || return 0
+	f=$(python3 "$DEV/snap.py" "$SNAPDIR" main)
+	[ -n "$f" ] || return 1
+	jq -e --argjson cli "$cli" '([.sessions[].id] | sort) == ([$cli.sessions[].id] | sort)
+		and ([$cli.sessions[].tabs[].blocks[].id] - [.panes[].pane] == [])' "$f" > /dev/null 2>&1
+}
+
+# wait_attached <seconds> <who>: after starting a test window, wait until tern_attached;
+# on timeout say so on stderr and return 1.
+wait_attached() {
+	local n=$(( $1 * 10 ))
+	until tern_attached; do
+		n=$((n - 1))
+		if [ $n -le 0 ]; then
+			echo "$2: timed out waiting for the test window to attach to its daemon (CLI and bridge disagree)" >&2
+			return 1
+		fi
+		sleep 0.1
+	done
+}

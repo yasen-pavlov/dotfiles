@@ -59,7 +59,7 @@ window_up() {
 		rm -f "$B/ctl.sock"
 		setsid -f "$T" >> "$B/logs/tern-window.log" 2>&1 < /dev/null
 		wait_for 30 test -S "$B/ctl.sock"
-		sleep 1
+		wait_attached 30 "scenario $NAME" || exit 1
 		ctl "key Escape" >/dev/null
 	fi
 }

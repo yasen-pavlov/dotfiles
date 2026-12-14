@@ -45,7 +45,8 @@ wait_for 20 "the nested Hyprland's IPC" hc -j monitors
 "$B/bin/t" plugin link "$BRIDGE_DIR" > "$B/logs/link.log" 2>&1
 setsid -f "$B/bin/t" > "$B/logs/tern-window.log" 2>&1 < /dev/null
 wait_for 30 "the Tern window's control socket" test -S "$B/ctl.sock"
-wait_for 30 "the bridge's first snapshot" sh -c "ls '$SNAPDIR'/*.main.*.json"
+# Not before the window is attached and the bridge publishes the daemon's ids (env.sh).
+wait_attached 30 up || exit 1
 # Tern's first-run "Sign in to Stencil" card covers the window in screenshots.
 ctl "key Escape" > /dev/null
 
