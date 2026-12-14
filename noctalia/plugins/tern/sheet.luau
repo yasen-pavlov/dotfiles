@@ -180,8 +180,7 @@ local function render()
   local titleRow = {
     glyphOrMark(name, S.glyphSheet, accent),
     ui.label({ text = name.tag, fontSize = fs(13), fontWeight = "bold", color = accent, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
-    ui.label({ text = name.title, fontSize = fs(18), fontWeight = "semibold", color = col.strong, maxLines = 1, maxWidth = px(math.max(120, CONTENT_W - 250 - math.min(TAG_MAX_W, utf8.len(name.tag) * 13 * theme.SCALE * 0.62))) }),
-    ui.spacer({ flexGrow = 1 }),
+    ui.label({ text = name.title, fontSize = fs(18), fontWeight = "semibold", color = col.strong, maxLines = 1, flexGrow = 1 }),
   }
   if waiting then
     local chip = ageChip(row, col)

@@ -257,11 +257,6 @@ local msRaw = (os.clock() - nRaw) * 1000
 check("100k spaces / one 100k-character word: estimated within 50 ms",
 	msSpaces < 50 and msWord < 50 and msRaw < 50 and nSpaces == 1 and nWord == 3 and rawLines == 3,
 	string.format("spaces %d lines %.1f ms, word %d lines %.1f ms, raw spaces %d lines %.1f ms", nSpaces, msSpaces, nWord, msWord, rawLines, msRaw))
--- Width limits use the typical estimate, as before the upper bound existed: a row title next to
--- tag FORGE keeps 465 - 43 - 17 - (38.28 + 4) - 24 - 120 = 218.72 px.
-local forge = theme.textWidth("FORGE", theme.size.tag)
-check("title limit next to tag FORGE is back at 218.72 px", math.abs(forge - 38.28) < 1e-9,
-	"tag estimate " .. forge .. " px, limit " .. (257 - forge))
 
 -- A crowded expansion survives a fold in another level: expand drift while crowded (its
 -- working rows show), shrink to open and fold it by its header, grow back: still expanded.

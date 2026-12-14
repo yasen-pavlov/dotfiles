@@ -5,7 +5,7 @@ Fake agents cannot give a model, a last message or a second host, so the states 
 are fed to the service as a snapshot file owned by a live holder process of the harness.
 
 usage: fixture.py NAME PID PID_START > $SNAPDIR/<PID>.main.<PID_START>-1.json
-NAME: typical | crowded | quiet | empty | working | waiting | unseen | hostoff | reallike | edge-open | edge-quiet
+NAME: typical | crowded | quiet | empty | working | waiting | unseen | hostoff | reallike | edge-open | edge-quiet | long
 """
 import json
 import sys
@@ -246,9 +246,29 @@ def edge(s, n):
         s.agent(drift, "leaf", f"D{i + 1}", f"Idle task {i + 1}", "idle", 3600 + i, "Opus 5.5")
 
 
+def long(s):
+    """Titles and commands longer than their rows, a tag at its width limit and a one-letter title."""
+    harbor = s.session("harbor", current=True)
+    s.agent(harbor, "laptop", "FORGE", "Decide whether the arm64 musl target stays in the release matrix or goes",
+            "waiting_input", 14 * 60, "Opus 5.5", "Drop it, or keep building it on the slow runner?")
+    s.agent(harbor, "book", "HARBOR", "Replace u9k with Noctalia Tern plugin and retire the old bar widget", "working",
+            31 * 60, "Fable 5.2")
+    s.agent(harbor, "globe", "NOTEBOOK", "Compare Mac notebook setup with the workstation", "idle", 2 * 3600, "Opus 5.5",
+            alert=True)
+    atlas = s.session("atlas")
+    s.agent(atlas, "puzzle", "MIGRATIONS-TILECACHE", "Migrate every tile cache shard to zstd and verify the checksums",
+            "working", 2 * 3600, "GPT-6.1 Sol")
+    s.agent(atlas, "tube", "X", "Y", "working", 5 * 60, "Fable 5.2")
+    beacon = s.session("beacon")
+    s.shell(beacon, "cargo test --workspace --all-features -- --test-threads=1 reconnect_under_load",
+            running_s=3 * 60, cwd="/home/muty/code/beacon")
+    s.shell(beacon, "rsync -a --delete photos/ kite:archive/photos-2026-december-backup/", last_status=23, alert=True,
+            cwd="/home/muty/scratch")
+
+
 SCENARIOS = {"typical": typical, "crowded": crowded, "quiet": quiet, "empty": empty, "working": working,
              "waiting": waiting, "unseen": unseen, "hostoff": hostoff, "reallike": reallike,
-             "edge-open": lambda s: edge(s, EDGE_OPEN), "edge-quiet": lambda s: edge(s, EDGE_OPEN + 1)}
+             "edge-open": lambda s: edge(s, EDGE_OPEN), "edge-quiet": lambda s: edge(s, EDGE_OPEN + 1), "long": long}
 
 if __name__ == "__main__":
     name, pid, start = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])

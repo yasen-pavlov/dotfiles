@@ -162,14 +162,6 @@ function M.lineHeight(size)
   return math.ceil(size * M.SCALE * M.LINE)
 end
 
--- The typical on-screen width of text at a text size (Noctalia units), final pixels: 0.58 em
--- per proportional character, 0.62 per monospace one. For width limits (how much room a label
--- leaves its neighbours), never for deciding what fits.
-function M.textWidth(text, size, mono)
-  local n = utf8.len(text or "") or #(text or "")
-  return n * size * M.SCALE * (mono and 0.62 or 0.58)
-end
-
 -- Upper-bound character widths in em, by class, each at or above the widest glyph of its class
 -- in SF Pro Display (the UI font, regular and semibold) and Noto Sans (its fallback). Code points
 -- from U+2000 on (symbols, emoji, CJK) come from fallback fonts up to 1.25 em wide.

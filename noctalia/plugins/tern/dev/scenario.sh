@@ -4,6 +4,7 @@
 #   model, a question or a second host): bar-quiet bar-working bar-waiting bar-unseen bar-mixed
 #   bar-host-off panel-typical panel-27 panel-all-quiet panel-empty panel-ask-stop panel-form
 #   panel-reallike panel-edge-open panel-edge-quiet (the largest list shown whole, one row more)
+#   panel-long sheet-long (titles and commands longer than their rows)
 #   sheet-two sheet-calm menu-chip launcher-empty launcher-name launcher-prompt
 #   Live test Tern: bar-closed panel-degraded (window closed), panel-no-bridge (bridge
 #   unlinked), bar-off panel-not-running (daemon stopped), panel-lines (real shell)
@@ -116,6 +117,7 @@ panel-27) window_down; bridge link; fixture crowded; want=live ;;
 panel-reallike) window_down; bridge link; fixture reallike; want=live ;;
 panel-edge-open) window_down; bridge link; fixture edge-open; want=live ;;
 panel-edge-quiet) window_down; bridge link; fixture edge-quiet; want=live ;;
+panel-long | sheet-long) window_down; bridge link; fixture long; want=live ;;
 panel-empty) window_down; bridge link; fixture empty; want=live ;;
 bar-closed | panel-degraded)
 	clear_fixture; bridge link

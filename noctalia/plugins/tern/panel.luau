@@ -591,28 +591,21 @@ local function agentRow(row, col, isSel)
     end
   end
 
-  local fixed = 11 + 8 + 8 + 16
   local middle = {}
   if shell then
     local text = row.line or row.title or ""
     table.insert(middle, ui.label({
-      text = text, fontSize = fs(13), fontFamily = theme.mono(), color = col.strong, maxLines = 1,
-      maxWidth = px(CONTENT_W - fixed - 130),
+      text = text, fontSize = fs(13), fontFamily = theme.mono(), color = col.strong, maxLines = 1, flexGrow = 1,
     }))
   else
     table.insert(middle, glyphOrMark(name, S.glyphRow, col.text))
-    local tagW = math.min(TAG_MAX_W, theme.textWidth(name.tag, S.tag)) + 4
     table.insert(middle, ui.label({ text = name.tag, fontSize = fs(S.tag), fontWeight = "bold", color = col.text, maxLines = 1, maxWidth = px(TAG_MAX_W) }))
-    table.insert(middle, ui.label({
-      text = name.title, fontSize = fs(13), color = col.strong, maxLines = 1,
-      maxWidth = px(math.max(60, CONTENT_W - fixed - 17 - tagW - 24 - 120)),
-    }))
+    table.insert(middle, ui.label({ text = name.title, fontSize = fs(13), color = col.strong, maxLines = 1, flexGrow = 1 }))
   end
   local children = { shapeImage(row, col) }
   for _, m in ipairs(middle) do
     table.insert(children, m)
   end
-  table.insert(children, ui.spacer({ flexGrow = 1 }))
   for _, t in ipairs(trailing) do
     table.insert(children, t)
   end
@@ -675,10 +668,7 @@ local function card(row, col, isSel, compact)
   local head = {
     glyphOrMark(name, S.glyphCard, col.waitingFg),
     ui.label({ text = name.tag, fontSize = fs(S.tag), fontWeight = "bold", color = col.waitingFg, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
-    ui.label({
-      text = name.title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxLines = 1,
-      maxWidth = px(math.max(60, CONTENT_W - 24 - 19 - math.min(TAG_MAX_W, theme.textWidth(name.tag, S.tag)) - 84)), flexGrow = 1,
-    }),
+    ui.label({ text = name.title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxLines = 1, flexGrow = 1 }),
   }
   local chip = ageChip(row, col)
   if chip ~= nil then
