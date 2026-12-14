@@ -40,6 +40,12 @@ local TAIL_DEFAULT = 8
 local TAIL_MAX = 20
 local LINE_CHARS = 200
 local MESSAGE_CHARS = 280
+-- Every other string is cut too, so the body is bounded by construction (characters).
+local TITLE_CHARS = 300 -- pane and tab titles
+local CWD_CHARS = 4096 -- PATH_MAX: a real path is never cut (it can become a command's cwd)
+local PROGRAM_CHARS = 100
+local COMMAND_CHARS = 200 -- an agent's command
+local NAME_CHARS = 100 -- session, host and tab names, model names
 local SNAPSHOT_LIMIT = 256 * 1024
 -- A command line longer than this is discarded up to its newline, never buffered further.
 local COMMAND_LIMIT = 64 * 1024
@@ -80,7 +86,9 @@ local tail = nil
 local offset = 0 -- bytes of the command file consumed as complete lines
 local unloading = false
 local seq = 0
-local lastBody = nil
+local lastRaw = nil -- the untrimmed body of the last state written, skipped or refused
+local lastWritten = nil -- the (possibly trimmed) body of the last snapshot handed to the writer
+local refused = false -- that state could not be made to fit and was not written
 local results = {}
 local respawns = {} -- tern.now() of recent child restarts
 
@@ -109,6 +117,14 @@ local function cut(s, n)
 		return s
 	end
 	return string.sub(s, 1, utf8.offset(s, n + 1) - 1)
+end
+
+-- A string cut to n characters, or null.
+local function text(s, n)
+	if type(s) ~= "string" then
+		return NULL
+	end
+	return cut(s, n)
 end
 
 local function isPrivateUse(cp)
@@ -193,7 +209,7 @@ local function buildBody(cx)
 	for _, h in ipairs(safe(function()
 		return cx.hosts:list()
 	end) or {}) do
-		table.insert(hosts, { id = h.id, name = nullable(h.name), state = nullable(h.state), ["local"] = h.kind == "local" })
+		table.insert(hosts, { id = h.id, name = text(h.name, NAME_CHARS), state = nullable(h.state), ["local"] = h.kind == "local" })
 	end
 
 	local sessions = array()
@@ -204,7 +220,7 @@ local function buildBody(cx)
 		sessionIndex[s.id] = i
 		table.insert(sessions, {
 			id = s.id,
-			name = nullable(s.name),
+			name = text(s.name, NAME_CHARS),
 			host = nullable(s.host),
 			current = s.current == true,
 			locked = s.locked == true,
@@ -238,8 +254,8 @@ local function buildBody(cx)
 			id = t.id,
 			session = nullable(t.session),
 			position = nullable(t.position),
-			title = nullable(t.title),
-			name = nullable(t.name),
+			title = text(t.title, TITLE_CHARS),
+			name = text(t.name, NAME_CHARS),
 		})
 	end
 
@@ -284,11 +300,11 @@ local function buildBody(cx)
 	local panes = array()
 	for _, p in ipairs(sortedPanes) do
 		present[p.pane] = true
-		local entry = { pane = p.pane, tab = nullable(p.tab), kind = nullable(p.kind), title = nullable(p.title) }
+		local entry = { pane = p.pane, tab = nullable(p.tab), kind = nullable(p.kind), title = text(p.title, TITLE_CHARS) }
 		local a = agents[p.pane]
 		if p.kind == "terminal" or p.kind == "agent" or a ~= nil then
-			entry.cwd = nullable(p.cwd)
-			entry.program = nullable(p.program)
+			entry.cwd = text(p.cwd, CWD_CHARS)
+			entry.program = text(p.program, PROGRAM_CHARS)
 			entry.parked = p.parked == true
 			entry.floating = p.floating == true
 			entry.busy = p.busy == true
@@ -331,8 +347,8 @@ local function buildBody(cx)
 				entry.agent = {
 					state = nullable(state),
 					since = seen.since,
-					model = cleanModel(a.model),
-					command = type(a.command) == "string" and a.command or NULL,
+					model = text(cleanModel(a.model), NAME_CHARS),
+					command = text(a.command, COMMAND_CHARS),
 					last_message = cleanMessage(a.last_message),
 				}
 			else
@@ -378,6 +394,91 @@ end
 local startWriter -- forward
 local startTail -- forward
 local publish -- forward
+
+-- The body encoded so the snapshot file (prefix + body - "{" + newline) stays within
+-- SNAPSHOT_LIMIT, and how many whole-body encodes that took; nil when it can't fit (then nothing
+-- is written and the previous snapshot stays). `encoded` is the untrimmed encoding. In order:
+-- without the agents' last messages; without the `lines` of `tail` results, oldest first (the
+-- entry keeps the rest and gets "lines_dropped": true); with only the panes that can be rows and
+-- "truncated": true. A step that changes nothing is skipped. Only the body's copies change,
+-- never the kept results. Sizes come from encoding each changed piece once; the whole body is
+-- encoded at most once per step, and once more only if the arithmetic was off.
+local function fitSnapshot(body, prefixBytes, encoded)
+	local encodes = 1
+	local function over()
+		return prefixBytes + #encoded - SNAPSHOT_LIMIT
+	end
+	local function reencode()
+		encodes += 1
+		encoded = tern.json.encode(body)
+	end
+	if over() <= 0 then
+		return encoded, encodes
+	end
+
+	-- 1. Messages.
+	local dropped = false
+	for _, p in ipairs(body.panes) do
+		if type(p.agent) == "table" and p.agent.last_message ~= NULL and p.agent.last_message ~= nil then
+			p.agent.last_message = NULL
+			dropped = true
+		end
+	end
+	if dropped then
+		reencode()
+		if over() <= 0 then
+			return encoded, encodes
+		end
+	end
+
+	-- 2. Lines of tail results, oldest first, by exact arithmetic on each entry's encoding.
+	local function dropLines(excess)
+		local changed = false
+		for i = 1, #body.results do
+			if excess <= 0 then
+				break
+			end
+			local r = body.results[i]
+			if r.lines ~= nil then
+				local copy = {}
+				for k, v in pairs(r) do
+					if k ~= "lines" then
+						copy[k] = v
+					end
+				end
+				copy.lines_dropped = true
+				excess -= #tern.json.encode(r) - #tern.json.encode(copy)
+				body.results[i] = copy
+				changed = true
+			end
+		end
+		return changed
+	end
+	if dropLines(over()) then
+		reencode()
+		if over() > 0 and dropLines(over()) then
+			reencode() -- the arithmetic was off: one more pass
+		end
+		if over() <= 0 then
+			return encoded, encodes
+		end
+	end
+
+	-- 3. Only the panes that can be rows: an agent, a running command, a flag, an exit.
+	local kept = array()
+	for _, p in ipairs(body.panes) do
+		if type(p.agent) == "table" or type(p.running) == "table" or p.alert == true or (p.exited ~= nil and p.exited ~= NULL) then
+			table.insert(kept, p)
+		end
+	end
+	body.panes = kept
+	body.truncated = true
+	reencode()
+	if over() <= 0 then
+		return encoded, encodes
+	end
+	return nil, encodes
+end
 
 -- The writer is gone (it exited, or writing to it raised): restart it and republish. Whichever
 -- of the two notices first does it; the second finds `writer` no longer `child` and returns.
@@ -432,24 +533,40 @@ function publish(cx, force)
 		force = true
 	end
 	local body = buildBody(cx)
-	local encoded = tern.json.encode(body)
-	if #encoded > SNAPSHOT_LIMIT then
-		for _, p in ipairs(body.panes) do
-			if type(p.agent) == "table" then
-				p.agent.last_message = NULL
-			end
-		end
-		encoded = tern.json.encode(body)
+	-- The body is a non-empty object: seq and at are prepended instead of encoding a second
+	-- time, so the file is the prefix, the body without its "{", and the writer's newline.
+	-- One encode decides whether anything changed; an unchanged state (written, skipped or
+	-- refused before) costs nothing more.
+	local raw = tern.json.encode(body)
+	if not force and raw == lastRaw then
+		return
 	end
-	if not force and encoded == lastBody then
+	local prefix = string.format('{"seq":%d,"at":%d,', seq + 1, os.time())
+	local encoded, encodes = fitSnapshot(body, #prefix, raw)
+	if encoded == nil then
+		lastRaw = raw
+		if not refused then
+			refused = true
+			tern.log.warn("noctalia-bridge: snapshot over", SNAPSHOT_LIMIT, "bytes even with only the row panes; not written")
+		end
+		return -- the previous snapshot stays
+	end
+	refused = false
+	-- Trimming can drop all that changed (a message or a result's lines): then the snapshot is
+	-- the one the writer already has.
+	if not force and encoded == lastWritten then
+		lastRaw = raw
 		return
 	end
 	seq += 1
-	-- The body is a non-empty object: prepend seq and at instead of encoding a second time.
-	local line = string.format('{"seq":%d,"at":%d,', seq, os.time()) .. string.sub(encoded, 2)
+	local line = prefix .. string.sub(encoded, 2)
 	local child = writer
 	if send(line, cx) then
-		lastBody = encoded
+		lastRaw = raw
+		lastWritten = encoded
+		if encodes > 1 then
+			tern.log.info("noctalia-bridge: snapshot trimmed with", encodes, "body encodes")
+		end
 	elseif writer ~= nil and writer ~= child then
 		-- writerGone started a new writer and published already.
 		return

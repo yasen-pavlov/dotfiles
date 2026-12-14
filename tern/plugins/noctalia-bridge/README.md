@@ -39,7 +39,8 @@ The writer writes a temporary file, renames it over the snapshot and runs
 generation's writer that is still draining writes only its own snapshot and removes its own files
 when its queue ends. If the writer or the command reader dies, or could not be started, the bridge
 starts a new one (at most 5 per minute) and publishes again. A publish whose content (everything
-but `seq` and `at`) equals the last one writes nothing.
+but `seq` and `at`, after any trimming to the size limit) equals the last one written writes
+nothing.
 
 The bridge publishes on window events (focus, panes, tabs, commands, cwd, title, agent states, ended
 sessions) and after every command. It does not depend on timers: Tern does not run plugin timers while
@@ -78,8 +79,18 @@ fires no event) while the window is visible.
   for an agent state that was already there when the bridge loaded. `running.since` is backdated
   by how long Tern says the command has run.
 - `model` has Tern's trailing icon glyph removed. `last_message` is collapsed to single spaces and cut
-  at 280 characters. Command lines are cut at 200 characters.
-- A snapshot over 256 KiB drops every `last_message`.
+  at 280 characters. Command lines are cut at 200 characters. Every other string is cut too
+  (characters): pane and tab `title` 300, `program` 100, `agent.command` 200, session, host and
+  tab `name` and `model` 100. `cwd` is cut only past 4096 characters (PATH_MAX), so a real path
+  always arrives whole: readers start agents in it. Shortening a long path for display is the
+  reader's job.
+- A snapshot file never exceeds 256 KiB. Over it, every `last_message` is dropped, then the
+  `lines` of `tail` results, oldest first; such an entry keeps `id` and `ok` and carries
+  `"lines_dropped": true` (ask again for the lines). If it still does not fit, only the panes
+  that can be rows are kept (an agent, a running command, `alert`, `exited`) and the snapshot
+  carries top-level `"truncated": true`; a reader treats it as live (the launcher simply lists
+  fewer panes). If even that does not fit, nothing is written, the previous snapshot stays and
+  the bridge logs one warning.
 - `results` holds the outcomes of the last 32 commands.
 
 ## Commands v1

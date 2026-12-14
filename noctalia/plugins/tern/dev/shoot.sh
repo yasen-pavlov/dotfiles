@@ -42,6 +42,33 @@ panel-* | sheet-*)
 	W grim -g "$geo" "$OUT/$NAME.png"
 	close_all
 	;;
+menu-chip)
+	# Right-click the chip (the leftmost waiting-orange pixels in the bar) to open its menu.
+	sleep 0.8
+	W grim -g "0,0 1920x46" "$OUT/.bar.png"
+	XY=$(python3 - "$OUT/.bar.png" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+pts = [(x, y) for y in range(im.height) for x in range(im.width)
+       if (lambda p: p[0] > 200 and 120 < p[1] < 180 and p[2] < 60)(im.getpixel((x, y)))]
+if pts:
+    x0 = min(p[0] for p in pts)
+    ys = [p[1] for p in pts if p[0] < x0 + 40]
+    print(x0 + 20, (min(ys) + max(ys)) // 2)
+PY
+)
+	rm -f "$OUT/.bar.png"
+	[ -n "$XY" ] || { echo "shoot: no chip on screen" >&2; exit 1; }
+	W python3 "$DEV/vpointer.py" move $XY >/dev/null 2>&1
+	sleep 0.3
+	W python3 "$DEV/vpointer.py" click $XY right >/dev/null 2>&1
+	sleep 1
+	geo=$(layer '^noctalia-panel')
+	W grim -g "$geo" "$OUT/$NAME.png"
+	W python3 "$DEV/vpointer.py" move 200 700 >/dev/null 2>&1
+	close_all
+	;;
 launcher-*)
 	case $NAME in
 	launcher-empty) q="/t " ;;

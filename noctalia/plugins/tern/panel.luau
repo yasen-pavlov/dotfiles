@@ -36,14 +36,15 @@ local buttons = require("./lib/buttons.luau")
 
 local tr = noctalia.tr
 local px = theme.px
+local fs = theme.fontSize
 local S = theme.size
 
 -- Final pixels (board 3). Noctalia's panel adds its own 16 px padding around the content.
-local CONTENT_W = 425
+local CONTENT_W = 465
 local SPIN_MS = 150
 local FADE_MS = 200
 local ASK_MS = 5000
-local TAG_MAX_W = 120
+local TAG_MAX_W = 144
 
 local link = model.link()
 local shown = link -- what is drawn: the latest snapshot
@@ -84,17 +85,13 @@ local function c()
   return theme.colors()
 end
 
+-- On-screen width (final pixels) of text at a text size (Noctalia units).
 local function approxWidth(text, size)
-  return utf8.len(text or "") * size * 0.58
-end
-
-local function label(props)
-  props.fontSize = px(props.fontSize or 13)
-  return ui.label(props)
+  return utf8.len(text or "") * size * theme.SCALE * 0.58
 end
 
 local function glyphLabel(glyph, size, color)
-  return ui.label({ text = glyph, fontSize = px(size), fontFamily = theme.mono(), color = color, baseline = "pictographic" })
+  return ui.label({ text = glyph, fontSize = fs(size), fontFamily = theme.mono(), color = color, baseline = "pictographic" })
 end
 
 -- The agent's glyph, else the mark in its place.
@@ -205,7 +202,9 @@ local function fetchLines(pane)
       return
     end
     entry.loading = false
-    if outcome.ok then
+    if outcome.ok and outcome.linesDropped then
+      entry.dropped = true
+    elseif outcome.ok then
       entry.lines = outcome.lines or {}
     else
       entry.error = outcome.error
@@ -419,7 +418,7 @@ end
 
 local function button(props)
   props.height = props.height or px(S.control)
-  props.fontSize = props.fontSize or px(12)
+  props.fontSize = props.fontSize or fs(12)
   return ui.button(props)
 end
 
@@ -435,8 +434,8 @@ local function ageChip(row, col)
   elseif step == "solid" then
     fill, border, ink = col.primary, col.primary, col.onPrimary
   end
-  return ui.row({ paddingH = px(5), height = px(16), radius = px(4), align = "center", fill = fill, border = border, borderWidth = px(1) }, {
-    label({ text = age, fontSize = 11, fontWeight = "bold", color = ink }),
+  return ui.row({ paddingH = px(5), height = px(19), radius = px(4), align = "center", fill = fill, border = border, borderWidth = px(1) }, {
+    ui.label({ text = age, fontSize = fs(11), fontWeight = "bold", color = ink }),
   })
 end
 
@@ -478,7 +477,7 @@ local function askRow(row, col)
   local accent = danger and col.failed or col.waitingFg
   local children = {
     assets.image(shape, 11, accent),
-    label({ text = text, fontSize = 13, color = col.strong, maxLines = 1, maxWidth = px(CONTENT_W - 190), flexGrow = 1 }),
+    ui.label({ text = text, fontSize = fs(13), color = col.strong, maxLines = 1, maxWidth = px(CONTENT_W - 220), flexGrow = 1 }),
   }
   if not ask.sent then
     table.insert(children, buttons.cancel(tr("panel.cancel"), px(S.control), cancelAsk))
@@ -505,23 +504,25 @@ end
 local function linesBlock(col)
   local children = {}
   if lines.loading then
-    table.insert(children, label({ text = "…", fontSize = 12, color = col.quiet }))
+    table.insert(children, ui.label({ text = "…", fontSize = fs(12), color = col.quiet }))
   elseif lines.error ~= nil then
-    table.insert(children, label({ text = tr("panel.lines_failed", { error = lines.error }), fontSize = 12, color = col.failed }))
+    table.insert(children, ui.label({ text = tr("panel.lines_failed", { error = lines.error }), fontSize = fs(12), color = col.failed }))
+  elseif lines.dropped then
+    table.insert(children, ui.label({ text = tr("panel.lines_dropped"), fontSize = fs(12), color = col.quiet }))
   elseif #lines.lines == 0 then
-    table.insert(children, label({ text = tr("panel.lines_empty"), fontSize = 12, color = col.quiet }))
+    table.insert(children, ui.label({ text = tr("panel.lines_empty"), fontSize = fs(12), color = col.quiet }))
   else
     for i, line in ipairs(lines.lines) do
       table.insert(children, ui.label({
-        key = "l" .. i, text = line, fontSize = px(12), fontFamily = theme.mono(), color = col.strong, maxLines = 1,
+        key = "l" .. i, text = line, fontSize = fs(12), fontFamily = theme.mono(), color = col.strong, maxLines = 1,
         maxWidth = px(CONTENT_W - 24),
       }))
     end
   end
-  table.insert(children, label({
+  table.insert(children, ui.label({
     text = table.concat({ tr("panel.lines_from", { time = os.date("%H:%M:%S", lines.at) }), tr("panel.lines_again"), tr("panel.lines_fold") }, " · "),
     maxWidth = px(CONTENT_W - 24),
-    fontSize = 11, color = col.quiet,
+    fontSize = fs(11), color = col.quiet,
   }))
   return ui.column({ key = "lines-" .. lines.pane, padding = px(10), gap = px(2), radius = px(S.rowRadius), fill = col.rowActive }, children)
 end
@@ -575,7 +576,7 @@ local function agentRow(row, col, isSel)
       meta = present.shortModel(row.model)
     end
     if meta ~= nil then
-      table.insert(trailing, label({ text = meta, fontSize = 11, color = metaColor }))
+      table.insert(trailing, ui.label({ text = meta, fontSize = fs(11), color = metaColor }))
     end
     if not row.degraded then
       local age = model.age(row.since, os.time())
@@ -586,7 +587,7 @@ local function agentRow(row, col, isSel)
         elseif row.unseen then
           ageColor = col.unseen
         end
-        table.insert(trailing, ui.label({ text = age, fontSize = px(12), color = ageColor, width = px(30), textAlign = "end" }))
+        table.insert(trailing, ui.label({ text = age, fontSize = fs(12), color = ageColor, width = px(36), textAlign = "end" }))
       end
     end
   end
@@ -596,16 +597,16 @@ local function agentRow(row, col, isSel)
   if shell then
     local text = row.line or row.title or ""
     table.insert(middle, ui.label({
-      text = text, fontSize = px(13), fontFamily = theme.mono(), color = col.strong, maxLines = 1,
-      maxWidth = px(CONTENT_W - fixed - 110),
+      text = text, fontSize = fs(13), fontFamily = theme.mono(), color = col.strong, maxLines = 1,
+      maxWidth = px(CONTENT_W - fixed - 130),
     }))
   else
     table.insert(middle, glyphOrMark(name, S.glyphRow, col.text))
     local tagW = math.min(TAG_MAX_W, approxWidth(name.tag, 11)) + 4
-    table.insert(middle, label({ text = name.tag, fontSize = 11, fontWeight = "bold", color = col.text, maxLines = 1, maxWidth = px(TAG_MAX_W) }))
-    table.insert(middle, label({
-      text = name.title, fontSize = 13, color = col.strong, maxLines = 1,
-      maxWidth = px(math.max(60, CONTENT_W - fixed - 14 - tagW - 24 - 100)),
+    table.insert(middle, ui.label({ text = name.tag, fontSize = fs(11), fontWeight = "bold", color = col.text, maxLines = 1, maxWidth = px(TAG_MAX_W) }))
+    table.insert(middle, ui.label({
+      text = name.title, fontSize = fs(13), color = col.strong, maxLines = 1,
+      maxWidth = px(math.max(60, CONTENT_W - fixed - 17 - tagW - 24 - 120)),
     }))
   end
   local children = { shapeImage(row, col) }
@@ -637,7 +638,12 @@ local function agentRow(row, col, isSel)
       end
     end,
     onHover = function(state)
-      local now = state == "true" and row.pane or (hoverPane == row.pane and nil or hoverPane)
+      local now = hoverPane
+      if state == "true" then
+        now = row.pane
+      elseif hoverPane == row.pane then
+        now = nil
+      end
       if now ~= hoverPane then
         hoverPane = now
         render()
@@ -652,7 +658,7 @@ local function inlineMenu(row, col)
   for _, item in ipairs(rowMenuItems(row)) do
     if item.id ~= nil then
       table.insert(entries, ui.button({
-        text = item.label, variant = "ghost", height = px(24), fontSize = px(12),
+        text = item.label, variant = "ghost", height = px(24), fontSize = fs(12),
         onClick = function()
           onRowMenu(item.id, row.pane)
         end,
@@ -669,10 +675,10 @@ local function card(row, col, isSel, compact)
   local name = present.parseTitle(row.title, row.sessionName)
   local head = {
     glyphOrMark(name, S.glyphCard, col.waitingFg),
-    label({ text = name.tag, fontSize = 11, fontWeight = "bold", color = col.waitingFg, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
-    label({
-      text = name.title, fontSize = 13, fontWeight = "semibold", color = col.strong, maxLines = 1,
-      maxWidth = px(math.max(60, CONTENT_W - 24 - 16 - math.min(TAG_MAX_W, approxWidth(name.tag, 11)) - 70)), flexGrow = 1,
+    ui.label({ text = name.tag, fontSize = fs(11), fontWeight = "bold", color = col.waitingFg, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
+    ui.label({
+      text = name.title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxLines = 1,
+      maxWidth = px(math.max(60, CONTENT_W - 24 - 19 - math.min(TAG_MAX_W, approxWidth(name.tag, 11)) - 84)), flexGrow = 1,
     }),
   }
   local chip = ageChip(row, col)
@@ -681,15 +687,15 @@ local function card(row, col, isSel, compact)
   end
   local children = { ui.row({ gap = px(6), align = "center" }, head) }
   if row.lastMessage ~= nil then
-    table.insert(children, label({
-      text = row.lastMessage, fontSize = S.question, color = col.strong, maxLines = compact and 1 or 3,
+    table.insert(children, ui.label({
+      text = row.lastMessage, fontSize = fs(S.question), color = col.strong, maxLines = compact and 1 or 3,
       maxWidth = px(CONTENT_W - 24),
     }))
   end
   if not compact then
     local meta = present.parts(row.model, row.sessionName, row.hostName)
     table.insert(children, ui.row({ gap = px(6), align = "center" }, {
-      label({ text = table.concat(meta, " · "), fontSize = 11, color = col.quiet, maxLines = 1, flexGrow = 1 }),
+      ui.label({ text = table.concat(meta, " · "), fontSize = fs(11), color = col.quiet, maxLines = 1, flexGrow = 1 }),
       button({ text = tr("panel.interrupt"), variant = "outline", onClick = function() startAsk(row, "interrupt") end }),
       button({ text = isSel and tr("panel.jump_key") or tr("panel.jump"), variant = isSel and "primary" or "outline", onClick = function() jump(row.pane) end }),
     }))
@@ -710,7 +716,7 @@ local function card(row, col, isSel, compact)
 end
 
 local function sessionHeader(g, col, isSel, crowded)
-  local left = { label({ text = g.host and (g.name .. " · " .. g.host) or g.name, fontSize = 12, fontWeight = "semibold", color = col.text }) }
+  local left = { ui.label({ text = g.host and (g.name .. " · " .. g.host) or g.name, fontSize = fs(12), fontWeight = "semibold", color = col.text }) }
   if g.waiting then
     table.insert(left, assets.image("diamond", 9, col.waitingFg))
   end
@@ -718,16 +724,16 @@ local function sessionHeader(g, col, isSel, crowded)
   if crowded and g.collapsed then
     if g.counts.working > 0 then
       table.insert(right, assets.image("arc", 11, col.working))
-      table.insert(right, label({ text = tostring(g.counts.working), fontSize = 12, fontWeight = "semibold", color = col.working }))
+      table.insert(right, ui.label({ text = tostring(g.counts.working), fontSize = fs(12), fontWeight = "semibold", color = col.working }))
     end
     local seen = g.counts.unseen - g.counts.failed
     if seen > 0 then
       table.insert(right, assets.image("dot", 9, col.unseen))
-      table.insert(right, label({ text = tostring(seen), fontSize = 12, fontWeight = "semibold", color = col.unseen }))
+      table.insert(right, ui.label({ text = tostring(seen), fontSize = fs(12), fontWeight = "semibold", color = col.unseen }))
     end
     if g.counts.failed > 0 then
       table.insert(right, assets.image("cross", 9, col.failed))
-      table.insert(right, label({ text = tostring(g.counts.failed), fontSize = 12, fontWeight = "semibold", color = col.failed }))
+      table.insert(right, ui.label({ text = tostring(g.counts.failed), fontSize = fs(12), fontWeight = "semibold", color = col.failed }))
     end
   end
   if #g.quiet > 0 or (crowded and g.collapsed) then
@@ -737,7 +743,7 @@ local function sessionHeader(g, col, isSel, crowded)
       text = text .. (open and " ⌄" or " ›"),
       variant = "ghost",
       height = px(22),
-      fontSize = px(11),
+      fontSize = fs(11),
       onClick = function()
         if crowded then
           expanded[g.id] = not expanded[g.id] or nil
@@ -797,9 +803,9 @@ local function mergedLine(e, index, col, isSel)
       render()
     end,
   }, {
-    label({ text = table.concat(names, " · "), fontSize = 12, fontWeight = "semibold", color = col.text, maxLines = 1, maxWidth = px(CONTENT_W - 100) }),
+    ui.label({ text = table.concat(names, " · "), fontSize = fs(12), fontWeight = "semibold", color = col.text, maxLines = 1, maxWidth = px(CONTENT_W - 120) }),
     ui.spacer({ flexGrow = 1 }),
-    label({ text = tr("panel.quiet", { n = e.quiet }) .. " ›", fontSize = 11, color = col.quiet }),
+    ui.label({ text = tr("panel.quiet", { n = e.quiet }) .. " ›", fontSize = fs(11), color = col.quiet }),
   })
 end
 
@@ -829,8 +835,8 @@ local function header(col, pm)
   local markName = live and "mark" or (shown.status == "no_window" or shown.status == "no_bridge") and "mark-window" or "mark-outline"
   local children = {
     assets.image(markName, 16, col.strong),
-    label({ text = tr("app.name"), fontSize = 15, fontWeight = "semibold", color = col.strong }),
-    label({ text = sub, fontSize = 11, color = col.quiet, maxLines = 1 }),
+    ui.label({ text = tr("app.name"), fontSize = fs(15), fontWeight = "semibold", color = col.strong }),
+    ui.label({ text = sub, fontSize = fs(11), color = col.quiet, maxLines = 1 }),
     ui.spacer({ flexGrow = 1 }),
   }
   if live then
@@ -867,8 +873,15 @@ local FOOTER = {
 
 local function footer(col)
   local hints = {}
-  for _, key in ipairs(FOOTER[shown.status] or {}) do
-    table.insert(hints, label({ text = tr("panel.footer_" .. key), fontSize = 11, color = col.quiet }))
+  -- Once the filter was used, letters type into it until the panel closes.
+  local keys = FOOTER[shown.status] or {}
+  if filterFocused and shown.status == "live" then
+    keys = { "move", "jump", "filter_on" }
+  elseif filterFocused then
+    keys = { "move", "filter_on" }
+  end
+  for _, key in ipairs(keys) do
+    table.insert(hints, ui.label({ text = tr("panel.footer_" .. key), fontSize = fs(11), color = col.quiet }))
   end
   return ui.row({ key = "footer", gap = px(10), align = "center" }, hints)
 end
@@ -881,11 +894,11 @@ local function noteCard(col, glyph, title, body, extra)
   local children = {
     ui.row({ gap = px(8), align = "center" }, {
       ui.glyph({ name = glyph, size = px(14), color = col.text }),
-      label({ text = title, fontSize = 13, fontWeight = "semibold", color = col.strong, maxWidth = px(CONTENT_W - 50) }),
+      ui.label({ text = title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxWidth = px(CONTENT_W - 50) }),
     }),
   }
   if body ~= nil then
-    table.insert(children, label({ text = body, fontSize = 12, color = col.text, maxWidth = px(CONTENT_W - 24) }))
+    table.insert(children, ui.label({ text = body, fontSize = fs(12), color = col.text, maxWidth = px(CONTENT_W - 24) }))
   end
   if extra ~= nil then
     table.insert(children, extra)
@@ -957,18 +970,18 @@ local function listView(col, pm)
     local fix = paths.bridgeLinkCommand()
     table.insert(children, noteCard(col, "plug-connected-x", tr("panel.no_bridge_title"),
       fix and tr("panel.no_bridge_body") or paths.bridgeLinkHint(),
-      fix and ui.label({ text = fix, fontSize = px(11), fontFamily = theme.mono(), color = col.strong, maxWidth = px(CONTENT_W - 24) }) or nil))
+      fix and ui.label({ text = fix, fontSize = fs(11), fontFamily = theme.mono(), color = col.strong, maxWidth = px(CONTENT_W - 24) }) or nil))
   elseif shown.status == "no_window" then
     table.insert(children, noteCard(col, "app-window", tr("panel.closed_note"), nil, nil))
   end
 
   if pm.allQuiet then
-    table.insert(children, label({ text = present.plural("panel.all_quiet", pm.agents, { n = pm.agents }), fontSize = 13, color = col.text }))
+    table.insert(children, ui.label({ text = present.plural("panel.all_quiet", pm.agents, { n = pm.agents }), fontSize = fs(13), color = col.text }))
   end
   if #pm.band > 0 then
     table.insert(children, ui.row({ key = "band", gap = px(6), align = "center", paddingV = px(2) }, {
       assets.image("diamond", 9, col.waitingFg),
-      label({ text = tr("panel.needs_you", { n = #pm.band }), fontSize = 11, fontWeight = "bold", color = col.waitingFg }),
+      ui.label({ text = tr("panel.needs_you", { n = #pm.band }), fontSize = fs(11), fontWeight = "bold", color = col.waitingFg }),
     }))
     for _, r in ipairs(pm.band) do
       table.insert(children, card(r, col, selected == "card:" .. r.pane, pm.crowded))
@@ -1004,7 +1017,7 @@ local function listView(col, pm)
     end
   end
   if filter ~= nil and filter ~= "" and #pm.band == 0 and #pm.entries == 0 then
-    table.insert(children, label({ text = tr("panel.no_match", { query = filter }), fontSize = 12, color = col.quiet }))
+    table.insert(children, ui.label({ text = tr("panel.no_match", { query = filter }), fontSize = fs(12), color = col.quiet }))
   end
   return ui.scroll({
     key = "list",
@@ -1025,18 +1038,18 @@ local function formView(col)
     table.insert(options, tr("panel.form_choose"))
   end
   for i, s in ipairs(list) do
-    table.insert(options, s.folder and (s.name .. "   " .. model.tildePath(s.folder)) or s.name)
+    table.insert(options, s.folder and (s.name .. "   " .. model.displayPath(s.folder)) or s.name)
     if not gone and target ~= nil and s.id == target.id then
       index = i + offset
     end
   end
   local children = {
     ui.row({ gap = px(8), align = "center" }, {
-      label({ text = tr("panel.form_title"), fontSize = 15, fontWeight = "semibold", color = col.strong }),
+      ui.label({ text = tr("panel.form_title"), fontSize = fs(15), fontWeight = "semibold", color = col.strong }),
       ui.spacer({ flexGrow = 1 }),
-      label({ text = tr("panel.form_back"), fontSize = 11, color = col.quiet }),
+      ui.label({ text = tr("panel.form_back"), fontSize = fs(11), color = col.quiet }),
     }),
-    label({ text = tr("panel.form_session"), fontSize = 12, fontWeight = "semibold", color = col.text }),
+    ui.label({ text = tr("panel.form_session"), fontSize = fs(12), fontWeight = "semibold", color = col.text }),
     ui.select({
       key = "form-session-" .. (gone and "gone" or "ok"),
       options = options,
@@ -1050,8 +1063,8 @@ local function formView(col)
         end
       end,
     }),
-    label({ text = tr("panel.form_session_note"), fontSize = 11, color = col.quiet, maxWidth = px(CONTENT_W) }),
-    label({ text = tr("panel.form_prompt"), fontSize = 12, fontWeight = "semibold", color = col.text }),
+    ui.label({ text = tr("panel.form_session_note"), fontSize = fs(11), color = col.quiet, maxWidth = px(CONTENT_W) }),
+    ui.label({ text = tr("panel.form_prompt"), fontSize = fs(12), fontWeight = "semibold", color = col.text }),
     ui.input({
       key = "form-prompt-" .. form.key,
       value = form.prompt,
@@ -1068,12 +1081,12 @@ local function formView(col)
     }),
   }
   if form.error ~= nil then
-    table.insert(children, label({ text = form.error, fontSize = 12, color = col.failed, maxWidth = px(CONTENT_W - 24) }))
+    table.insert(children, ui.label({ text = form.error, fontSize = fs(12), color = col.failed, maxWidth = px(CONTENT_W - 24) }))
   end
   if reason ~= nil then
-    table.insert(children, label({ text = reason, fontSize = 12, color = col.failed, maxWidth = px(CONTENT_W - 24) }))
+    table.insert(children, ui.label({ text = reason, fontSize = fs(12), color = col.failed, maxWidth = px(CONTENT_W - 24) }))
   end
-  table.insert(children, label({ text = form.busy and tr("panel.form_waiting") or tr("panel.form_hint"), fontSize = 11, color = col.quiet }))
+  table.insert(children, ui.label({ text = form.busy and tr("panel.form_waiting") or tr("panel.form_hint"), fontSize = fs(11), color = col.quiet }))
   table.insert(children, ui.row({ gap = px(8), align = "center" }, {
     ui.spacer({ flexGrow = 1 }),
     button({ text = tr("panel.cancel"), variant = "outline", onClick = function()
@@ -1181,7 +1194,7 @@ function render()
     items = {}
     table.insert(children, centered(col, {
       assets.image("mark-outline", 32, col.text),
-      label({ text = tr("panel.not_running"), fontSize = 15, fontWeight = "semibold", color = col.strong }),
+      ui.label({ text = tr("panel.not_running"), fontSize = fs(15), fontWeight = "semibold", color = col.strong }),
       ui.row({ gap = px(8) }, {
         button({ text = tr("panel.start_tern"), variant = "primary", onClick = function()
           commands.startTern()
@@ -1197,8 +1210,8 @@ function render()
     items = {}
     table.insert(children, centered(col, {
       assets.image("mark-outline", 32, col.text),
-      label({ text = tr("panel.update_title"), fontSize = 15, fontWeight = "semibold", color = col.strong }),
-      label({ text = tr("panel.update_body"), fontSize = 12, color = col.text, maxWidth = px(CONTENT_W - 40), textAlign = "center" }),
+      ui.label({ text = tr("panel.update_title"), fontSize = fs(15), fontWeight = "semibold", color = col.strong }),
+      ui.label({ text = tr("panel.update_body"), fontSize = fs(12), color = col.text, maxWidth = px(CONTENT_W - 40), textAlign = "center" }),
     }))
   elseif mode == "form" then
     items = {}
@@ -1208,8 +1221,8 @@ function render()
     items = {}
     table.insert(children, centered(col, {
       assets.image("mark", 32, col.quiet),
-      label({ text = tr("panel.empty_title"), fontSize = 15, fontWeight = "semibold", color = col.strong }),
-      label({ text = tr("panel.empty_body"), fontSize = 12, color = col.text, maxWidth = px(CONTENT_W - 60), textAlign = "center" }),
+      ui.label({ text = tr("panel.empty_title"), fontSize = fs(15), fontWeight = "semibold", color = col.strong }),
+      ui.label({ text = tr("panel.empty_body"), fontSize = fs(12), color = col.text, maxWidth = px(CONTENT_W - 60), textAlign = "center" }),
       button({ text = tr("panel.new_agent_more"), variant = "primary", onClick = function()
         openForm(nil)
       end }),
@@ -1289,7 +1302,7 @@ local function toggleFold()
   local g = it.group
   if g == nil and it.row ~= nil then
     for _, i2 in ipairs(items) do
-      if i2.kind == "session" and i2.group.id == it.row.session then
+      if i2.kind == "session" and i2.group.id == panelmodel.groupId(it.row) then
         g = i2.group
       end
     end

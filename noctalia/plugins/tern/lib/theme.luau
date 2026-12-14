@@ -3,9 +3,13 @@
 -- only where no role exists, each with its light pair (chosen by the luminance of the
 -- palette's `surface`). Accent text darkens in a light palette; accent fills stay bright.
 --
--- Sizes on the boards are final on-screen pixels with Noctalia's ×1.2 (the user's bar `scale`
--- and `ui_scale`) already applied; Noctalia multiplies every size a plugin gives by that
--- scale, so the plugin uses board size / 1.2 (M.px).
+-- Two units. Noctalia multiplies every size a plugin gives by its scale (×1.2 here: the user's
+-- bar `scale` and `ui_scale`).
+--   Geometry (heights, widths, paddings, gaps, radii, SVG images) is in final on-screen pixels
+--   as drawn on the boards, so it goes through M.px (board px / 1.2).
+--   Text (every fontSize, including the agent glyphs, which are font-rendered) is in Noctalia
+--   units, the steps Noctalia's own panels and the user's other plugins use, so it lands at
+--   ×1.2 on screen like the text around it. It goes through M.fontSize, nothing else.
 
 local M = {}
 
@@ -14,6 +18,12 @@ M.SCALE = 1.2
 -- A board size (final pixels) as the size to hand to Noctalia.
 function M.px(n)
   return n / M.SCALE
+end
+
+-- A board text size as the fontSize to hand to Noctalia: the board's number taken as Noctalia
+-- units (on screen n × SCALE).
+function M.fontSize(n)
+  return n
 end
 
 local function channel(hex, from)
@@ -80,8 +90,10 @@ function M.colors()
   return c
 end
 
--- Board 8 sizes, final pixels (pass through M.px).
+-- Board 8 sizes. Geometry in final pixels (pass through M.px); text and glyph sizes in Noctalia
+-- units (pass through M.fontSize).
 M.size = {
+  -- Geometry (final pixels).
   capsuleH = 28,
   chipH = 22,
   chipRadius = 6,
@@ -90,21 +102,23 @@ M.size = {
   mark = 16,
   shapeBar = 9,
   shapeRow = 11,
+  -- Text (Noctalia units).
   glyphBar = 14,
   glyphRow = 14,
   glyphCard = 16,
   glyphSheet = 22,
   tag = 11,
-  count = 12,
+  count = 13, -- board 12, one step up: the caption step the neighbouring bar widgets use
   age = 11,
   rowTitle = 13,
   question = 14,
   sheetQuestion = 16,
+  -- Geometry (final pixels).
   panelPad = 14,
-  rowH = 30,
+  rowH = 34,
   rowRadius = 6,
   rowGap = 8,
-  sessionH = 26,
+  sessionH = 30,
   cardRadius = 9,
   cardPadV = 10,
   cardPadH = 12,

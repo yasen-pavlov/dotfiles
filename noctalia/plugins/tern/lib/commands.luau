@@ -53,7 +53,7 @@ function M.poll(link)
   for id, p in pairs(pending) do
     local r = results[id]
     if type(r) == "table" then
-      finish(id, { ok = r.ok == true, error = r.error, pane = r.pane, lines = r.lines })
+      finish(id, { ok = r.ok == true, error = r.error, pane = r.pane, lines = r.lines, linesDropped = r.linesDropped })
     elseif now - p.sentAt > M.TIMEOUT_MS then
       finish(id, { ok = false, error = noctalia.tr("error.timeout") })
     end
@@ -151,8 +151,8 @@ local function sendTo(window, cmd, fields, onDone)
 end
 
 -- send("focus", { pane = 123 }, function(outcome) … end) -> id, or nil when nothing was sent.
--- outcome: { ok, error?, pane?, lines? } (pane: the agent `start` opened; lines: `tail`'s
--- text). Without a live link onDone gets { ok = false } at once and nil is returned. `sync`
+-- outcome: { ok, error?, pane?, lines?, linesDropped? } (pane: the agent `start` opened;
+-- lines: `tail`'s text; linesDropped: the bridge had to leave them out of its snapshot). Without a live link onDone gets { ok = false } at once and nil is returned. `sync`
 -- goes to every live window (see M.sync).
 function M.send(cmd, fields, onDone)
   if cmd == "sync" then
@@ -226,7 +226,8 @@ end
 function M.close(pane, onDone)
   return M.send("close", { pane = pane }, onDone)
 end
--- The pane's last visible lines (1..20, default 8) as plain text: outcome.lines.
+-- The pane's last visible lines (1..20, default 8) as plain text: outcome.lines, or
+-- outcome.linesDropped when the bridge had to leave them out of its snapshot (size limit).
 function M.tail(pane, lines, onDone)
   return M.send("tail", { pane = pane, lines = lines }, onDone)
 end

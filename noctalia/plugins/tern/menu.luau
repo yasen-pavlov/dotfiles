@@ -16,8 +16,9 @@ local theme = require("./lib/theme.luau")
 
 local tr = noctalia.tr
 local px = theme.px
+local fs = theme.fontSize
 
-local ROW_H = 30
+local ROW_H = 34
 local GLYPH = 16
 
 local request = { kind = "capsule" }
@@ -107,7 +108,7 @@ local function render()
       end,
     }, {
       ui.glyph({ name = e.glyph, size = px(GLYPH), color = on and c.strong or c.text }),
-      ui.label({ text = e.label, fontSize = px(13), color = on and c.strong or c.text }),
+      ui.label({ text = e.label, fontSize = fs(13), color = on and c.strong or c.text }),
     }))
   end
   panel.render(ui.column({ padding = px(6), gap = px(2) }, rows))

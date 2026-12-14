@@ -61,7 +61,7 @@ local function sessionResult(s)
     subtitle = table.concat(present.parts(
       tr("launcher.session"),
       present.plural("launcher.agents", agents, { n = agents }),
-      folder and model.tildePath(folder) or nil
+      folder and model.displayPath(folder) or nil
     ), " · "),
     glyph = "app-window",
     badge = tr("launcher.session_kind"),

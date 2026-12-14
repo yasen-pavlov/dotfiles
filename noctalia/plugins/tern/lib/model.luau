@@ -312,6 +312,20 @@ function M.age(sinceSec, nowSec)
   return tr("age.days", { n = math.floor(mins / 1440) })
 end
 
+-- A path for display: "~/…" under $HOME, and past `max` characters (default 60) its middle
+-- replaced by "…". Never use the result as a path.
+function M.displayPath(path, max)
+  local shown = M.tildePath(path)
+  max = max or 60
+  local ok, len = pcall(utf8.len, shown)
+  if not ok or len == nil or len <= max then
+    return shown
+  end
+  local head = math.floor((max - 1) / 3)
+  local tail = max - 1 - head
+  return string.sub(shown, 1, utf8.offset(shown, head + 1) - 1) .. "…" .. string.sub(shown, utf8.offset(shown, len - tail + 1))
+end
+
 -- "~/…" for paths under $HOME.
 local home = noctalia.getenv("HOME") or ""
 function M.tildePath(path)

@@ -19,7 +19,7 @@ local function pill(text, height, border, borderWidth, ink, onClick)
     borderWidth = theme.px(borderWidth),
     onClick = onClick,
   }, {
-    ui.label({ text = text, fontSize = theme.px(12), fontWeight = "semibold", color = ink }),
+    ui.label({ text = text, fontSize = theme.fontSize(12), fontWeight = "semibold", color = ink }),
   })
 end
 

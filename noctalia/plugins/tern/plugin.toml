@@ -57,14 +57,14 @@ entry = "bar.luau"
   [widget.actions]
   middle = "none"
 
-# Board 3: 460 x 880 on screen = 383 x 733 at ui_scale 1.2. Every letter key comes twice: the
-# US keysym and the same physical key on the Bulgarian phonetic layout (Noctalia matches plain
-# chords by keysym).
+# Board 3 grown for the text in Noctalia units: 500 x 960 on screen = 417 x 800 at ui_scale 1.2.
+# Every letter key comes twice: the US keysym and the same physical key on the Bulgarian phonetic
+# layout (Noctalia matches plain chords by keysym).
 [[panel]]
 id = "panel"
 entry = "panel.luau"
-width = 383
-height = 733
+width = 417
+height = 800
 placement = "floating"
 position = "auto"
 open_near_click = true
@@ -81,12 +81,12 @@ capture_keys = [
 # Board 7 without the reply layer: 720 px wide under the bar. A [[panel]], not a [[layer]]:
 # in Noctalia 5.7 a layer shown from IPC gets the keyboard but delivers only text and Enter
 # to a focused ui.input, never Tab, Shift+Tab, Esc or arrows. Height fits a 280-character
-# question at 16 px.
+# question at 19.2 px (16 units).
 [[panel]]
 id = "sheet"
 entry = "sheet.luau"
 width = 600
-height = 262
+height = 300
 placement = "floating"
 position = "top_center"
 keyboard_focus = "exclusive"
@@ -100,8 +100,8 @@ capture_keys = [
 [[panel]]
 id = "menu"
 entry = "menu.luau"
-width = 192
-height = 160
+width = 220
+height = 176
 placement = "floating"
 position = "auto"
 open_near_click = true

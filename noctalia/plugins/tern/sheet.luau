@@ -23,11 +23,12 @@ local buttons = require("./lib/buttons.luau")
 
 local tr = noctalia.tr
 local px = theme.px
+local fs = theme.fontSize
 local S = theme.size
 
 local CONTENT_W = 688
 local SPIN_MS = 150
-local TAG_MAX_W = 160
+local TAG_MAX_W = 192
 
 local link = model.link()
 local isOpen = false
@@ -40,11 +41,6 @@ local selectedPane = nil
 local ask = nil
 local busy = {} -- pane -> true while its interrupt is pending
 local spinFrame, spinAcc = 0, 0
-
-local function label(props)
-  props.fontSize = px(props.fontSize or 13)
-  return ui.label(props)
-end
 
 -- Waiters (longest first), then unseen rows in Tern's order.
 local function walk()
@@ -110,28 +106,28 @@ local function ageChip(row, col)
   elseif step == "solid" then
     fill, border, ink = col.primary, col.primary, col.onPrimary
   end
-  return ui.row({ paddingH = px(6), height = px(20), radius = px(5), gap = px(4), align = "center", fill = fill, border = border, borderWidth = px(1) }, {
+  return ui.row({ paddingH = px(6), height = px(24), radius = px(5), gap = px(4), align = "center", fill = fill, border = border, borderWidth = px(1) }, {
     assets.image("diamond", 9, ink),
-    label({ text = age, fontSize = 13, fontWeight = "bold", color = ink }),
+    ui.label({ text = age, fontSize = fs(13), fontWeight = "bold", color = ink }),
   })
 end
 
 local function glyphOrMark(name, size, color)
   if name.glyph ~= nil then
-    return ui.label({ text = name.glyph, fontSize = px(size), fontFamily = theme.mono(), color = color, baseline = "pictographic" })
+    return ui.label({ text = name.glyph, fontSize = fs(size), fontFamily = theme.mono(), color = color, baseline = "pictographic" })
   end
   return assets.image("mark", 16, color)
 end
 
 -- The calm line and its hint; `working` adds the spinner (the sheet's frame tick turns it).
 local function calm(col, text, working, hint)
-  local line = { assets.image("mark", 16, col.quiet), label({ text = text, fontSize = 16, fontWeight = "semibold", color = col.strong }) }
+  local line = { assets.image("mark", 16, col.quiet), ui.label({ text = text, fontSize = fs(16), fontWeight = "semibold", color = col.strong }) }
   if working then
     table.insert(line, assets.image("spin" .. spinFrame, 11, col.working))
   end
   return ui.column({ key = "calm", flexGrow = 1, align = "center", justify = "center", gap = px(8) }, {
     ui.row({ gap = px(8), align = "center" }, line),
-    label({ text = hint, fontSize = 12, color = col.quiet }),
+    ui.label({ text = hint, fontSize = fs(12), color = col.quiet }),
   })
 end
 
@@ -173,18 +169,18 @@ local function render()
 
   local n, at = counts(list, it.kind)
   local top = ui.row({ gap = px(8), align = "center" }, {
-    label({
+    ui.label({
       text = tr(waiting and "sheet.needs_you" or "sheet.unseen", { i = at, n = n }),
-      fontSize = 11, fontWeight = "bold", color = accent,
+      fontSize = fs(11), fontWeight = "bold", color = accent,
     }),
     ui.spacer({ flexGrow = 1 }),
-    label({ text = tr("sheet.tab_next") .. " · " .. tr("sheet.esc_close"), fontSize = 11, color = col.quiet }),
+    ui.label({ text = tr("sheet.tab_next") .. " · " .. tr("sheet.esc_close"), fontSize = fs(11), color = col.quiet }),
   })
 
   local titleRow = {
     glyphOrMark(name, S.glyphSheet, accent),
-    label({ text = name.tag, fontSize = 13, fontWeight = "bold", color = accent, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
-    label({ text = name.title, fontSize = 18, fontWeight = "semibold", color = col.strong, maxLines = 1, maxWidth = px(math.max(120, CONTENT_W - 220 - math.min(TAG_MAX_W, utf8.len(name.tag) * 13 * 0.62))) }),
+    ui.label({ text = name.tag, fontSize = fs(13), fontWeight = "bold", color = accent, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
+    ui.label({ text = name.title, fontSize = fs(18), fontWeight = "semibold", color = col.strong, maxLines = 1, maxWidth = px(math.max(120, CONTENT_W - 250 - math.min(TAG_MAX_W, utf8.len(name.tag) * 13 * theme.SCALE * 0.62))) }),
     ui.spacer({ flexGrow = 1 }),
   }
   if waiting then
@@ -210,7 +206,7 @@ local function render()
   if ask ~= nil and ask.pane == row.pane then
     actions = ui.row({ key = "ask", gap = px(8), align = "center", padding = px(8), radius = px(6), fill = col.waitingCard, border = col.waitingFg, borderWidth = px(1) }, {
       assets.image("pause", 11, col.waitingFg),
-      label({ text = ask.sent and tr("panel.pending") or tr("panel.q_interrupt", { tag = name.tag }), fontSize = 13, color = col.strong, flexGrow = 1 }),
+      ui.label({ text = ask.sent and tr("panel.pending") or tr("panel.q_interrupt", { tag = name.tag }), fontSize = fs(13), color = col.strong, flexGrow = 1 }),
       ask.sent and ui.spacer({}) or buttons.cancel(tr("panel.cancel"), px(28), function()
         ask = nil
         render()
@@ -237,10 +233,10 @@ local function render()
   local nextItem = list[index + 1]
   if nextItem ~= nil then
     local nn = present.parseTitle(nextItem.row.title, nextItem.row.sessionName)
-    table.insert(footer, label({ text = tr("sheet.next"), fontSize = 12, color = col.quiet }))
+    table.insert(footer, ui.label({ text = tr("sheet.next"), fontSize = fs(12), color = col.quiet }))
     table.insert(footer, glyphOrMark(nn, 14, nextItem.kind == "waiting" and col.waitingFg or col.unseen))
-    table.insert(footer, label({ text = nn.tag, fontSize = 11, fontWeight = "bold", color = nextItem.kind == "waiting" and col.waitingFg or col.unseen }))
-    table.insert(footer, label({ text = nn.title, fontSize = 12, color = col.text, maxLines = 1, maxWidth = px(260) }))
+    table.insert(footer, ui.label({ text = nn.tag, fontSize = fs(11), fontWeight = "bold", color = nextItem.kind == "waiting" and col.waitingFg or col.unseen }))
+    table.insert(footer, ui.label({ text = nn.title, fontSize = fs(12), color = col.text, maxLines = 1, maxWidth = px(260) }))
     local extra = {}
     local age = model.age(nextItem.row.since, os.time())
     if age ~= "" then
@@ -250,7 +246,7 @@ local function render()
       table.insert(extra, nextItem.row.hostName)
     end
     if #extra > 0 then
-      table.insert(footer, label({ text = table.concat(extra, " · "), fontSize = 12, color = col.quiet }))
+      table.insert(footer, ui.label({ text = table.concat(extra, " · "), fontSize = fs(12), color = col.quiet }))
     end
   end
   table.insert(footer, ui.spacer({ flexGrow = 1 }))
@@ -261,13 +257,13 @@ local function render()
     end
   end
   if #unseenGlyphs > 0 then
-    table.insert(footer, label({ text = tr("sheet.then_unseen"), fontSize = 12, color = col.quiet }))
+    table.insert(footer, ui.label({ text = tr("sheet.then_unseen"), fontSize = fs(12), color = col.quiet }))
     for _, other in ipairs(unseenGlyphs) do
       local on = present.parseTitle(other.row.title, other.row.sessionName)
       if present.failed(other.row) then
         table.insert(footer, assets.image("cross", 9, col.failed))
       elseif on.glyph ~= nil then
-        table.insert(footer, ui.label({ text = on.glyph, fontSize = px(13), fontFamily = theme.mono(), color = col.unseen }))
+        table.insert(footer, ui.label({ text = on.glyph, fontSize = fs(13), fontFamily = theme.mono(), color = col.unseen }))
       else
         table.insert(footer, assets.image("dot", 9, col.unseen))
       end
@@ -277,9 +273,9 @@ local function render()
   panel.render(ui.column({ key = "sheet", flexGrow = 1, gap = px(10) }, {
     top,
     ui.row({ gap = px(8), align = "center" }, titleRow),
-    label({ text = table.concat(meta, " · "), fontSize = 12, color = col.quiet, maxLines = 1 }),
+    ui.label({ text = table.concat(meta, " · "), fontSize = fs(12), color = col.quiet, maxLines = 1 }),
     ui.column({ padding = px(12), radius = px(6), fill = col.rowActive }, {
-      label({ text = body, fontSize = S.sheetQuestion, color = col.strong, maxLines = 5, maxWidth = px(CONTENT_W - 24) }),
+      ui.label({ text = body, fontSize = fs(S.sheetQuestion), color = col.strong, maxLines = 5, maxWidth = px(CONTENT_W - 24) }),
     }),
     actions,
     ui.spacer({ flexGrow = 1 }),

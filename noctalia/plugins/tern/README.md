@@ -73,9 +73,10 @@ The tooltip lists Waiting, Working, Unseen and Hosts. It never shows a message.
 | Shift+R | Ask Tern for a fresh snapshot |
 | Esc | Close the panel (an open question in a row ends with it) |
 
-Letters also work on the Bulgarian phonetic layout. While the filter or the new-agent prompt has
-the keyboard, letters, digits, `/` and space only type there; arrows, Tab, Enter and Ctrl+Enter
-keep working. A question in a row cancels itself after 5 s,
+Letters also work on the Bulgarian phonetic layout. Once the filter was used, the letter
+shortcuts (and digits, `/` and Space) stay off until the panel closes: those keys type into the
+filter, and the footer says so. In the new-agent form they type into the prompt. Arrows, Tab,
+Enter and Ctrl+Enter keep working. A question in a row cancels itself after 5 s,
 or as soon as its row leaves the list or changes state. The confirming press counts only after the
 key was released (holding `x` never confirms), and a row whose command is still pending takes no
 new question. Right click on the chip → Interrupt opens the panel with that question armed.
@@ -118,6 +119,8 @@ The service entry `link` is the only part that reads files or runs programs. It 
   snapshot and command file; the service uses each window's newest one. Each row knows its window;
   commands go to that window's current command file, and `sync` goes to every window. A command
   sent while the bridge reloads is lost and shows as "Tern did not answer".
+- A snapshot marked `"truncated": true` (the bridge kept only the panes that can be rows to stay
+  within 256 KiB) is live like any other; the launcher then lists fewer panes.
 - The bar renders only when what it shows changes, plus once a minute while someone waits (age
   label and loudness step). The working arc is still in the bar and turns only in the open panel and
   the shown sheet.
@@ -177,6 +180,7 @@ never your own.
 | `bash dev/keys.sh` | Every panel and sheet key as a real key event in the nested compositor, plus jumps from the chip, panel and sheet |
 | `bash dev/scenario.sh NAME` then `bash dev/shoot.sh NAME` | Put the test instance into a state and capture it into `/tmp/tern-noc-dev/shots/NAME.png` (names in `scenario.sh`) |
 | `bash dev/down.sh` | Stop every test process, remove the directory, print the real side's state |
+| `lua5.4 dev/bridge-fixture.lua <window.luau>` | The bridge's publish path in memory with a fake `tern` API (size limit, trimming, dedupe, writer restarts); no harness needed. Check 21 runs it |
 | `dev/t …` | The `tern` CLI against the test instance only (`dev/t` alone opens a test window) |
 | `. dev/env.sh; nmsg …`, `hc …` | `noctalia msg` and `hyprctl` against the test instances only |
 

@@ -14,6 +14,14 @@ local M = {}
 -- The group id of panes without a session (parked panes).
 M.PARKED = "parked"
 
+-- The id of the group a row is listed in: its session, or M.PARKED without one.
+function M.groupId(row)
+  if row.session ~= nil then
+    return row.session
+  end
+  return M.PARKED
+end
+
 M.CROWDED = 16
 
 -- An idle agent the user has seen: folded into its session's "N quiet".
@@ -102,7 +110,8 @@ function M.build(link, opts)
       agents += 1
     end
     -- Panes without a session (parked) share one group under "Parked", after the sessions.
-    local g = r.session ~= nil and groupFor(r.session, r.sessionName, (not r.hostLocal) and r.hostName or nil)
+    local id = M.groupId(r)
+    local g = id ~= M.PARKED and groupFor(id, r.sessionName, (not r.hostLocal) and r.hostName or nil)
       or groupFor(M.PARKED, noctalia.tr("panel.parked"), nil)
     if waiting[r.pane] then
       g.waiting = true

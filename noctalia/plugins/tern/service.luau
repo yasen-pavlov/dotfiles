@@ -57,7 +57,9 @@ end
 local function mergeResults(snap)
   for _, r in ipairs(type(snap.results) == "table" and snap.results or {}) do
     if type(r) == "table" and type(r.id) == "string" and results[r.id] == nil then
-      results[r.id] = { ok = r.ok == true, error = r.error, pane = r.pane, lines = r.lines }
+      results[r.id] = {
+        ok = r.ok == true, error = r.error, pane = r.pane, lines = r.lines, linesDropped = r.lines_dropped == true,
+      }
       table.insert(resultOrder, r.id)
       while #resultOrder > RESULTS_KEPT do
         results[table.remove(resultOrder, 1)] = nil

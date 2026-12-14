@@ -3,7 +3,7 @@
 #   Fixture-driven (a snapshot file owned by a live holder process; fake agents can't give a
 #   model, a question or a second host): bar-quiet bar-working bar-waiting bar-unseen bar-mixed
 #   bar-host-off panel-typical panel-27 panel-all-quiet panel-empty panel-ask-stop panel-form
-#   sheet-two sheet-calm launcher-empty launcher-name launcher-prompt
+#   sheet-two sheet-calm menu-chip launcher-empty launcher-name launcher-prompt
 #   Live test Tern: bar-closed panel-degraded (window closed), panel-no-bridge (bridge
 #   unlinked), bar-off panel-not-running (daemon stopped), panel-lines (real shell)
 set -u
@@ -108,7 +108,7 @@ bar-quiet | panel-all-quiet) window_down; bridge link; fixture quiet; want=live 
 bar-working | sheet-calm) window_down; bridge link; fixture working; want=live ;;
 bar-waiting) window_down; bridge link; fixture waiting; want=live ;;
 bar-unseen) window_down; bridge link; fixture unseen; want=live ;;
-bar-mixed | panel-typical | panel-ask-stop | panel-form | sheet-two | launcher-empty | launcher-name | launcher-prompt)
+bar-mixed | panel-typical | panel-ask-stop | panel-form | sheet-two | menu-chip | launcher-empty | launcher-name | launcher-prompt)
 	window_down; bridge link; fixture typical; want=live ;;
 bar-host-off) window_down; bridge link; fixture hostoff; want=live ;;
 panel-27) window_down; bridge link; fixture crowded; want=live ;;

@@ -25,6 +25,20 @@ K() { env XDG_RUNTIME_DIR="$RUN" WAYLAND_DISPLAY="$(nested_wayland)" wtype "$@";
 P() { env XDG_RUNTIME_DIR="$RUN" WAYLAND_DISPLAY="$(nested_wayland)" python3 "$DEV/vpointer.py" "$@"; }
 snapfile() { python3 "$DEV/snap.py" "$SNAPDIR" main; }
 S() { jq -c "$@" "$(snapfile)" 2>/dev/null; }
+# "Nothing was sent" is asserted on the command file itself, not on the newest result: a result
+# still in flight (the sync every panel opening sends) must not look like a sent command.
+cmdfile() { local s; s=$(snapfile); echo "${s%.json}.cmd"; }
+# sent <regex>: how many commands whose `cmd` matches have been appended to the command file.
+sent() { jq -c --arg re "$1" 'select(.cmd|test($re))' "$(cmdfile)" 2>/dev/null | wc -l; }
+DESTRUCTIVE='^(interrupt|stop|close|start)$'
+ANY='.'
+# settle: wait until the last command appended has its result in the snapshot (at most 5 s).
+settle() {
+	local id
+	id=$(tail -n 1 "$(cmdfile)" 2>/dev/null | jq -r '.id // empty' 2>/dev/null)
+	[ -z "$id" ] && return 0
+	wait_until 5 sh -c "jq -e --arg id '$id' '.results[]|select(.id==\$id)' \"\$(python3 '$DEV/snap.py' '$SNAPDIR' main)\""
+}
 DUMP=$SNAPDIR/noctalia-state.json
 D() {
 	rm -f "$DUMP"
@@ -75,6 +89,13 @@ WK=$(new_block Keys "$FAKE")
 UN=$(new_block Keys "$FAKE")
 QU=$(new_block Keys "$FAKE")
 SH=$(new_block Keys)
+# A parked agent: no tab, listed under "Parked".
+PK=$(new_block Keys "$FAKE")
+sleep 0.5
+# The park takes effect at once, but the Carly tool call can block for minutes afterwards:
+# bounded, and the snapshot is what tells.
+timeout 10 "$B/bin/t" ctl --control "$B/ctl.sock" carly tool lua "{\"code\":\"return cx.layout:park($PK)\"}" >/dev/null 2>&1
+wait_until 5 sh -c "jq -e --argjson p $PK '.panes[]|select(.pane==\$p and .tab==null)' \"\$(python3 '$DEV/snap.py' '$SNAPDIR' main)\""
 DEFAULT=$(S '.sessions[]|select(.name=="Default")|.id')
 nmsg plugin "$NOC_ID:link" all send "{\"cmd\":\"switch\",\"session\":$DEFAULT}" >/dev/null
 sleep 2
@@ -107,7 +128,8 @@ close_panels
 # confirmable; only the release of x does. Enter then cancels and nothing reaches Tern.
 nmsg panel-open "$NOC_ID:panel" >/dev/null
 wait_until 3 is view open true
-before=$(S -r '.results[-1].id')
+settle
+d0=$(sent "$DESTRUCTIVE")
 K -P Down -s 300 -P x -s 300 -p Down -s 2500 -p x &
 HOLD=$!
 sleep 2
@@ -118,9 +140,9 @@ after=$(D -c '.panelView.ask|{ready}')
 K -k Return
 sleep 1
 [ "$mid" = "{\"kind\":\"interrupt\",\"pane\":$W2,\"ready\":false}" ] && [ "$after" = '{"ready":true}' ] \
-	&& [ "$(D -r '.panelView.ask')" = null ] && [ "$(S -r '.results[-1].id')" = "$before" ] && [ "$(state_of "$W2")" = waiting_input ] \
+	&& [ "$(D -r '.panelView.ask')" = null ] && [ "$(sent "$DESTRUCTIVE")" = "$d0" ] && [ "$(state_of "$W2")" = waiting_input ] \
 	&& pass "panel x asked while Down is held: releasing Down does not arm the confirm" \
-	|| fail "panel other key released" "while held $mid, after x released $after, ask $(view ask), state $(state_of "$W2")"
+	|| fail "panel other key released" "while held $mid, after x released $after, ask $(view ask), destructive sent $d0→$(sent "$DESTRUCTIVE"), state $(state_of "$W2")"
 close_panels
 nmsg panel-open "$NOC_ID:panel" >/dev/null
 wait_until 3 is view open true
@@ -170,12 +192,12 @@ done
 K x
 [ "$(D -r '.panelView.ask.kind')" = interrupt ] && pass "panel x asks" || fail "panel x" "$(view ask)"
 # Enter cancels the question and nothing reaches Tern.
-before=$(S -r '.results[-1].id')
+d0=$(sent "$DESTRUCTIVE")
 K -k Return
 sleep 1.5
-[ "$(D -r '.panelView.ask')" = null ] && [ "$(S -r '.results[-1].id')" = "$before" ] && [ "$(state_of "$WK")" = working ] \
+[ "$(D -r '.panelView.ask')" = null ] && [ "$(sent "$DESTRUCTIVE")" = "$d0" ] && [ "$(state_of "$WK")" = working ] \
 	&& pass "panel Enter cancels a question, no command sent" \
-	|| fail "panel Enter cancel" "ask $(view ask) last result $(S -r '.results[-1].id') (was $before) state $(state_of "$WK")"
+	|| fail "panel Enter cancel" "ask $(view ask) destructive sent $d0→$(sent "$DESTRUCTIVE") state $(state_of "$WK")"
 # A held x (the compositor's auto-repeat) asks once and never confirms.
 K -P x -s 1500 -p x
 sleep 0.5
@@ -194,24 +216,24 @@ K -M shift x -m shift
 K -M shift x -m shift
 wait_until 5 sh -c "! jq -e --argjson p $UN '.panes[]|select(.pane==\$p)' \"\$(python3 $DEV/snap.py $SNAPDIR main)\"" \
 	&& pass "panel Shift+X again stops" || fail "panel Shift+X again" "pane $UN still there"
-# Shift+R: a fresh snapshot (a sync result appears).
-before=$(S -r '.results[-1].id')
+# Shift+R: a fresh snapshot (a sync is sent and answered).
+s0=$(sent '^sync$')
 K -M shift r -m shift
-wait_until 5 sh -c "[ \"\$(jq -r '.results[-1].id' \"\$(python3 $DEV/snap.py $SNAPDIR main)\")\" != '$before' ]" \
-	&& pass "panel Shift+R (sync)" || fail "panel Shift+R" "results unchanged"
+wait_until 5 sh -c "[ \"\$(. '$DEV/env.sh'; s=\$(python3 '$DEV/snap.py' '$SNAPDIR' main); jq -c 'select(.cmd==\"sync\")' \"\${s%.json}.cmd\" | wc -l)\" -gt $s0 ]" && settle \
+	&& pass "panel Shift+R (sync)" || fail "panel Shift+R" "no sync sent ($s0→$(sent '^sync$'))"
 # Shift+R with Shift released before R (R's release then arrives as plain r), then Shift+R
 # twice the usual way: the plugin syncs for every press it gets. Noctalia 5.7.0 itself keeps
 # the chord marked down until a release arrives as that same chord, and swallows its presses
 # until then: here the second press. Expected: two syncs (first and third press).
-sleep 1
-ids0=$(S -c '[.results[].id]')
+settle
+s0=$(sent '^sync$')
 K -M shift -P r -m shift -p r
 K -M shift r -m shift
 K -M shift r -m shift
-wait_until 5 sh -c "[ \"\$(jq --argjson a '$ids0' '[.results[].id] - \$a|length' \"\$(python3 $DEV/snap.py $SNAPDIR main)\")\" -ge 2 ]"
 sleep 1
-new=$(S --argjson a "$ids0" '[.results[].id] - $a|length')
-[ "$new" = 2 ] && pass "panel Shift+R after a Shift-first release keeps working (two syncs)" || fail "panel Shift+R after Shift-first release" "$new new results"
+new=$(( $(sent '^sync$') - s0 ))
+settle
+[ "$new" = 2 ] && pass "panel Shift+R after a Shift-first release keeps working (two syncs)" || fail "panel Shift+R after Shift-first release" "$new syncs sent"
 # / opens the filter, typing filters.
 K -k slash
 K zz
@@ -223,7 +245,8 @@ nmsg panel-open "$NOC_ID:panel" >/dev/null
 wait_until 3 is view open true
 sleep 0.5
 fold0=$(D -c '.panelView.unfolded')
-res0=$(S -r '.results[-1].id')
+settle
+n0=$(sent "$ANY")
 K -k slash
 K x
 # Filtering itself moves the selection to the first match; j and k must not move it further.
@@ -235,9 +258,9 @@ got=$(D -c '.panelView|{filter,ask,lines,mode,unfolded}')
 want=$(jq -cn --argjson u "$fold0" '{filter:"xjklnьйклн",ask:null,lines:null,mode:"list",unfolded:$u}')
 sel=$(D -r '.panelView.selected')
 first=$(D -r '.panelView.first')
-{ [ "$sel" = "$first" ] || { [ "$first" = null ] && [ "$sel" = "$selx" ]; }; } && [ "$got" = "$want" ] && [ "$(S -r '.results[-1].id')" = "$res0" ] \
+{ [ "$sel" = "$first" ] || { [ "$first" = null ] && [ "$sel" = "$selx" ]; }; } && [ "$got" = "$want" ] && [ "$(sent "$ANY")" = "$n0" ] \
 	&& pass "panel filter: typed xjkln ьйклн only types" \
-	|| fail "panel filter typing" "$got want $want, selected $sel (first $first, after x $selx), last result $(S -r '.results[-1].id') (was $res0)"
+	|| fail "panel filter typing" "$got want $want, selected $sel (first $first, after x $selx), commands sent $n0→$(sent "$ANY")"
 close_panels
 # The same in the new-agent form's prompt: x, n and l type, nothing starts or leaves the form.
 nmsg panel-open "$NOC_ID:panel" >/dev/null
@@ -245,12 +268,13 @@ wait_until 3 is view open true
 sleep 0.8
 K n
 sleep 0.5
-res0=$(S -r '.results[-1].id')
+settle
+n0=$(sent "$ANY")
 K "fix x then n and l ьнл"
 sleep 1
 got=$(D -c '.panelView|{mode,prompt,ask}')
-[ "$got" = '{"mode":"form","prompt":"fix x then n and l ьнл","ask":null}' ] && [ "$(S -r '.results[-1].id')" = "$res0" ] \
-	&& pass "panel form prompt: typed x n l (and ь н л) only type" || fail "panel form typing" "$got, last result $(S -r '.results[-1].id') (was $res0)"
+[ "$got" = '{"mode":"form","prompt":"fix x then n and l ьнл","ask":null}' ] && [ "$(sent "$ANY")" = "$n0" ] \
+	&& pass "panel form prompt: typed x n l (and ь н л) only type" || fail "panel form typing" "$got, commands sent $n0→$(sent "$ANY")"
 close_panels
 # n: the form; Shift+Tab goes back to the list; Ctrl+Enter starts and stays without raising
 # Tern. (Hide Tern first: moving it takes the keyboard from an open panel.)
@@ -303,6 +327,25 @@ K -k Return
 wait_until 5 focused_is "$W1" && wait_until 3 raised && pass "panel Enter jumps and raises" \
 	|| fail "panel Enter" "focused $(S .focused) want $W1, active $(hc -j activewindow | jq .pid)"
 
+# ── Space on a parked row folds the Parked group ──────────────────────────────────────
+close_panels
+nmsg panel-open "$NOC_ID:panel" >/dev/null
+wait_until 3 is view open true
+for _ in $(seq 1 20); do
+	is view selected '"session:parked"' && break
+	K -k Down
+done
+K -k space
+opened=$(D -c '.panelView.unfolded|index("parked") != null')
+K -k Down
+onrow=$(view selected)
+K -k space
+closed=$(D -c '.panelView.unfolded|index("parked") == null')
+[ "$opened" = true ] && [ "$onrow" = "\"row:$PK\"" ] && [ "$closed" = true ] \
+	&& pass "panel Space on a parked row folds the Parked group" \
+	|| fail "panel Space parked" "unfolded after header Space: $opened, then on $onrow (want row:$PK), folded after row Space: $closed"
+close_panels
+
 # ── pointer over a row: the row's hover arrives (it shows the row's action buttons) ───────
 close_panels
 nmsg panel-open "$NOC_ID:panel" >/dev/null
@@ -322,6 +365,11 @@ for f in 3 4 5 6; do
 done
 [ "$hovered" != null ] && D -e --argjson p "$hovered" '[.rows[]|select(.pane==$p)]|length==1' >/dev/null \
 	&& pass "panel row hover arrives (pointer over a row)" || fail "panel row hover" "hoverPane $hovered"
+# Onto the panel's header: the row's hover-leave clears its highlight and buttons.
+P move "$PX" $(( PY + 20 ))
+sleep 0.4
+[ "$(D -r '.panelView.hoverPane')" = null ] && pass "panel row hover-leave clears the row" \
+	|| fail "panel row hover-leave" "hoverPane $(D -r '.panelView.hoverPane')"
 P move 5 1190
 close_panels
 
@@ -386,18 +434,18 @@ wait_until 5 sh -c "[ \"\$(. '$DEV/env.sh'; nmsg plugin $NOC_ID:link all dump >/
 	&& pass "panel л (l)" || fail "panel л" "$(view lines)"
 K ь
 [ "$(D -r '.panelView.ask.kind')" = interrupt ] && pass "panel ь (x)" || fail "panel ь" "$(view ask)"
-before=$(S -r '.results[-1].id')
+d0=$(sent "$DESTRUCTIVE")
 K -k Return
 sleep 1
-[ "$(D -r '.panelView.ask')" = null ] && [ "$(S -r '.results[-1].id')" = "$before" ] && [ "$(state_of "$NEW1")" = working ] \
-	&& pass "panel Enter cancels a row question (ь), no command sent" || fail "panel Enter cancel ь" "$(view ask) state $(state_of "$NEW1")"
+[ "$(D -r '.panelView.ask')" = null ] && [ "$(sent "$DESTRUCTIVE")" = "$d0" ] && [ "$(state_of "$NEW1")" = working ] \
+	&& pass "panel Enter cancels a row question (ь), no command sent" || fail "panel Enter cancel ь" "$(view ask) destructive sent $d0→$(sent "$DESTRUCTIVE") state $(state_of "$NEW1")"
 K -M shift ь -m shift
 [ "$(D -r '.panelView.ask.kind')" = stop ] && pass "panel Shift+ь (Shift+X)" || fail "panel Shift+ь" "$(view ask)"
 K -k Return
-before=$(S -r '.results[-1].id')
+s0=$(sent '^sync$')
 K -M shift р -m shift
-wait_until 5 sh -c "[ \"\$(jq -r '.results[-1].id' \"\$(python3 $DEV/snap.py $SNAPDIR main)\")\" != '$before' ]" \
-	&& pass "panel Shift+р (Shift+R)" || fail "panel Shift+р" "results unchanged"
+wait_until 5 sh -c "[ \"\$(. '$DEV/env.sh'; s=\$(python3 '$DEV/snap.py' '$SNAPDIR' main); jq -c 'select(.cmd==\"sync\")' \"\${s%.json}.cmd\" | wc -l)\" -gt $s0 ]" && settle \
+	&& pass "panel Shift+р (Shift+R)" || fail "panel Shift+р" "no sync sent ($s0→$(sent '^sync$'))"
 K н
 [ "$(D -r '.panelView.mode')" = form ] && pass "panel н (n)" || fail "panel н" "$(view mode)"
 close_panels
@@ -449,11 +497,11 @@ else
 	}
 	chip_menu_interrupt
 	armed=$(D -c '.panelView.ask|{kind,pane,ready}')
-	before=$(S -r '.results[-1].id')
+	d0=$(sent "$DESTRUCTIVE")
 	K -k Return
 	sleep 1
 	[ "$armed" = "{\"kind\":\"interrupt\",\"pane\":$W1,\"ready\":true}" ] && [ "$(D -r '.panelView.ask')" = null ] \
-		&& [ "$(S -r '.results[-1].id')" = "$before" ] && [ "$(state_of "$W1")" = waiting_input ] \
+		&& [ "$(sent "$DESTRUCTIVE")" = "$d0" ] && [ "$(state_of "$W1")" = waiting_input ] \
 		&& pass "chip menu Interrupt arms the question; Enter cancels, nothing sent" \
 		|| fail "chip menu Interrupt cancel" "armed $armed, ask $(view ask), state $(state_of "$W1")"
 	close_panels

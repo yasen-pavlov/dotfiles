@@ -15,6 +15,7 @@ local theme = require("./lib/theme.luau")
 local assets = require("./lib/assets.luau")
 
 local px = theme.px
+local fs = theme.fontSize
 local S = theme.size
 
 local WAIT_TICK_MS = 60000
@@ -36,7 +37,7 @@ local function setInterval(ms)
 end
 
 local function count(n, color)
-  return ui.label({ text = tostring(n), fontSize = px(S.count), fontWeight = "semibold", color = color })
+  return ui.label({ text = tostring(n), fontSize = fs(S.count), fontWeight = "semibold", color = color })
 end
 
 local function jumpToChip()
@@ -64,14 +65,14 @@ local function chipNode(chip, c)
   local children = { assets.image("diamond", 9, ink) }
   if chip.glyph ~= nil then
     table.insert(children, ui.label({
-      text = chip.glyph, fontSize = px(S.glyphBar), fontFamily = theme.mono(), color = ink, baseline = "pictographic",
+      text = chip.glyph, fontSize = fs(S.glyphBar), fontFamily = theme.mono(), color = ink, baseline = "pictographic",
     }))
   else
     table.insert(children, assets.image("mark", 16, ink))
   end
-  table.insert(children, ui.label({ text = chip.tag, fontSize = px(S.tag), fontWeight = "bold", color = ink }))
+  table.insert(children, ui.label({ text = chip.tag, fontSize = fs(S.tag), fontWeight = "bold", color = ink }))
   if chip.age ~= "" then
-    table.insert(children, ui.label({ text = chip.age, fontSize = px(S.age), fontWeight = "semibold", color = ink }))
+    table.insert(children, ui.label({ text = chip.age, fontSize = fs(S.age), fontWeight = "semibold", color = ink }))
   end
   return ui.row({
     key = "chip",
@@ -117,7 +118,7 @@ function render()
   end
   if m.plus > 0 then
     table.insert(children, ui.label({
-      key = "plus", text = "+" .. m.plus, fontSize = px(S.count), fontWeight = "semibold", color = c.waitingFg,
+      key = "plus", text = "+" .. m.plus, fontSize = fs(S.count), fontWeight = "semibold", color = c.waitingFg,
     }))
   end
   if m.working > 0 then
@@ -136,7 +137,7 @@ function render()
   for _, host in ipairs(m.hostsOff) do
     table.insert(children, ui.row({ key = "off-" .. host, gap = px(3), align = "center" }, {
       assets.image("slash", 11, c.quiet),
-      ui.label({ text = host, fontSize = px(S.age), color = c.quiet }),
+      ui.label({ text = host, fontSize = fs(S.age), color = c.quiet }),
     }))
   end
 

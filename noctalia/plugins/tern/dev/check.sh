@@ -759,7 +759,9 @@ errs=""
 # (Tern's focus deals the parked pane back into a tab).
 PK=$(new_block Default "$FAKE")
 sleep 1
-ctl carly tool lua "{\"code\":\"return cx.layout:park($PK)\"}" >/dev/null
+# The park takes effect at once, but the Carly tool call can block for minutes afterwards:
+# bounded, and the snapshot is what tells.
+timeout 10 "$B/bin/t" ctl --control "$B/ctl.sock" carly tool lua "{\"code\":\"return cx.layout:park($PK)\"}" >/dev/null 2>&1
 wait_until 3 sh -c "jq -e --argjson p $PK '.panes[]|select(.pane==\$p and .tab==null and .parked)' \"\$(python3 '$DEV/snap.py' '$SNAPDIR' main)\"" || errs="$errs not-parked"
 sleep 0.5
 [ "$(D -r --argjson p "$PK" '[.rows[]|select(.pane==$p)][0].sessionName')" = parked ] || errs="$errs live-parked-label"
@@ -774,6 +776,132 @@ fi
 rm -f "$SNAPDIR/$HOLDER.fix."*
 kill "$HOLDER" 2>/dev/null
 nmsg plugin "$NOC_ID:link" all changed >/dev/null 2>&1
+
+# ── 21 ── 32 `tail` results of a pane full of 200-character multi-byte lines: every snapshot
+# written stays within 256 KiB and is valid JSON, older results lose their lines
+# ("lines_dropped"), the newest keeps them. Each line is 50 cells of a letter and three
+# four-byte combining marks (U+1D167), so 20 whole lines of 200 characters (650 bytes) fit on
+# the test window's screen; 32 such results are about 350 KiB.
+errs=""
+BIG=$(new_block Default)
+sleep 2.5
+timeout 5 "$T" run "$BIG" "clear; python3 -c '[print((chr(0x41 + i % 26) + chr(0x1D167) * 3) * 50) for i in range(30)]'" >/dev/null 2>&1
+sleep 1.5
+SNAP=$(snapfile)
+python3 - "$SNAP" 15 > "$B/c21.watch" <<'PY' &
+import json, sys, time
+path, secs = sys.argv[1], float(sys.argv[2])
+end = time.time() + secs
+last, biggest, bad, seen = None, 0, 0, 0
+while time.time() < end:
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        time.sleep(0.005)
+        continue
+    if data != last:
+        last = data
+        seen += 1
+        biggest = max(biggest, len(data))
+        try:
+            json.loads(data)
+        except ValueError:
+            bad += 1
+    time.sleep(0.005)
+print(json.dumps({"seen": seen, "biggest": biggest, "bad": bad}))
+PY
+WATCH=$!
+sleep 0.5
+burst=""
+for i in $(seq 1 32); do
+	burst="$burst{\"id\":\"t$i\",\"cmd\":\"tail\",\"pane\":$BIG,\"lines\":20}"$'\n'
+done
+printf '%s' "$burst" >> "$(cmdfile)"
+wait "$WATCH"
+W=$(cat "$B/c21.watch")
+[ "$(jq .bad <<< "$W")" = 0 ] || errs="$errs invalid-json:$W"
+[ "$(jq .biggest <<< "$W")" -le 262144 ] || errs="$errs too-big:$W"
+[ "$(jq .seen <<< "$W")" -ge 2 ] || errs="$errs no-snapshots-seen:$W"
+[ "$(S -r '.results[-1].id')" = t32 ] || errs="$errs last=$(S -r '.results[-1].id')"
+[ "$(S '.results[-1].lines|length')" -gt 0 ] || errs="$errs newest-without-lines"
+[ "$(S '[.results[]|select(.lines_dropped)]|length')" -gt 0 ] || errs="$errs nothing-dropped(size limit never reached?)"
+problems=$(python3 "$DEV/validate.py" "$(snapfile)" 2>&1) || errs="$errs validate:$problems"
+# The bridge logs how many whole-body encodes a trimmed publish took: at most 3.
+encodes=$(cat "$B"/logs/tern/*.log 2>/dev/null | grep -oE 'snapshot trimmed with[[:space:]]+[0-9]+' | grep -oE '[0-9]+$' | sort -n | tail -1)
+[ -n "$encodes" ] && [ "$encodes" -le 3 ] || errs="$errs body-encodes=${encodes:-none-logged}"
+# The publish path in memory (dev/bridge-fixture.lua, fake tern API): an oversized state whose
+# only change is trimmed away writes nothing, a forced or restarted writer still gets the state,
+# a refused state warns once per transition.
+fixture=$(lua5.4 "$DEV/bridge-fixture.lua" "$BRIDGE_DIR/window.luau" 2>&1) \
+	|| errs="$errs bridge-fixture:$(grep -v '^PASS' <<< "$fixture" | tr '\n' ';')"
+# An unchanged state is not trimmed again: with the window shown its 2 s timer publishes, and
+# with nothing changed that is one encode, no trimming, no write.
+show
+sleep 3
+trims0=$(cat "$B"/logs/tern/*.log 2>/dev/null | grep -c 'snapshot trimmed with')
+seqA=$(S .seq)
+mtimeA=$(stat -c %Y.%N "$(snapfile)" 2>/dev/null)
+sleep 6
+trims1=$(cat "$B"/logs/tern/*.log 2>/dev/null | grep -c 'snapshot trimmed with')
+[ "$trims1" = "$trims0" ] && [ "$(S .seq)" = "$seqA" ] && [ "$(stat -c %Y.%N "$(snapfile)" 2>/dev/null)" = "$mtimeA" ] \
+	|| errs="$errs unchanged-state-retrimmed:trims $trims0→$trims1 seq $seqA→$(S .seq)"
+timeout 5 "$T" close "$BIG" >/dev/null 2>&1
+# 40 panes whose titles are 4 KiB each (set by OSC 2 before a long command): titles are cut
+# to 300 characters and no snapshot on disk ever exceeds 256 KiB.
+python3 - "$(snapfile)" 40 > "$B/c21b.watch" <<'PY' &
+import json, sys, time
+path, secs = sys.argv[1], float(sys.argv[2])
+end = time.time() + secs
+last, biggest, bad, seen = None, 0, 0, 0
+while time.time() < end:
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        time.sleep(0.005)
+        continue
+    if data != last:
+        last = data
+        seen += 1
+        biggest = max(biggest, len(data))
+        try:
+            json.loads(data)
+        except ValueError:
+            bad += 1
+    time.sleep(0.005)
+print(json.dumps({"seen": seen, "biggest": biggest, "bad": bad}))
+PY
+WATCH=$!
+LONG=()
+for i in $(seq 1 40); do
+	LONG+=("$(new_block Default)")
+done
+# One of them in a real folder whose path is over 400 characters: it must arrive whole.
+DEEP=$B/work
+for i in $(seq 1 9); do
+	DEEP=$DEEP/folder-with-a-rather-long-name-to-make-a-deep-path-$i
+done
+mkdir -p "$DEEP"
+DEEPP=$(timeout 10 "$T" new tab Default --cwd "$DEEP" --json 2>/dev/null | jq .block)
+LONG+=("$DEEPP")
+sleep 2.5
+for p in "${LONG[@]}"; do
+	timeout 5 "$T" run "$p" "printf '\\033]2;%s\\007' \"\$(python3 -c 'print(\"T\" * 4096)')\"; sleep 600" >/dev/null 2>&1
+done
+wait "$WATCH"
+W=$(cat "$B/c21b.watch")
+[ "$(jq .bad <<< "$W")" = 0 ] && [ "$(jq .biggest <<< "$W")" -le 262144 ] || errs="$errs long-titles:$W"
+[ "$(S '[.panes[]|select((.title|length) == 300)]|length')" -ge 40 ] || errs="$errs long-titles-not-cut-or-not-set:$(S '[.panes[]|.title|length]|max')"
+[ "$(S -r --argjson p "$DEEPP" '.panes[]|select(.pane==$p)|.cwd')" = "$DEEP" ] && [ "${#DEEP}" -gt 400 ] \
+	|| errs="$errs deep-cwd:${#DEEP}-chars-got-$(S -r --argjson p "$DEEPP" '.panes[]|select(.pane==$p)|.cwd|length')"
+problems=$(python3 "$DEV/validate.py" "$(snapfile)" 2>&1) || errs="$errs validate-long-titles:$problems"
+for p in "${LONG[@]}"; do
+	timeout 5 "$T" close "$p" >/dev/null 2>&1
+done
+if [ -z "$errs" ]; then
+	pass 21 snapshot-size-limit
+else
+	fail 21 snapshot-size-limit "$errs"
+fi
 
 # ── Noctalia log: no warning or error from this plugin, its UI tree or its colour roles
 problems=$(noc_log_problems)

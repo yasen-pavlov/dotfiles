@@ -11,6 +11,8 @@ import unicodedata
 AGENT_STATES = {"working", "waiting_input", "idle", "exited"}
 SHELL_KINDS = {"terminal", "agent"}
 LINE_CHARS = 200
+# The bridge's cuts (characters): titles, folders, programs, agent commands, names.
+CAPS = {"title": 300, "cwd": 4096, "program": 100, "command": 200, "name": 100, "model": 100}
 MESSAGE_CHARS = 280
 LIMIT = 256 * 1024
 
@@ -51,12 +53,20 @@ def need_array(obj, key):
     return value
 
 
+def cap(where, obj, key):
+    value = obj.get(key) if isinstance(obj, dict) else None
+    if isinstance(value, str) and len(value) > CAPS[key]:
+        bad(f"{where}.{key}", f"{len(value)} chars, over {CAPS[key]}")
+
+
 def main(path):
     size = os.path.getsize(path)
     if size > LIMIT:
         bad("file", f"{size} bytes, over 256 KiB")
     with open(path, encoding="utf-8") as f:
         snap = json.load(f)
+    if "truncated" in snap and snap["truncated"] is not True:
+        bad("truncated", "present but not true")
     if snap.get("v") != 1:
         bad("v", f"is {snap.get('v')!r}")
     for key, kinds, nullable in [
@@ -74,6 +84,7 @@ def main(path):
         w = f"hosts[{i}]"
         check_type(w + ".id", need(h, "id", w), (int,))
         check_type(w + ".name", need(h, "name", w), (str,), True)
+        cap(w, h, "name")
         check_type(w + ".state", need(h, "state", w), (str,), True)
         check_type(w + ".local", need(h, "local", w), (bool,))
 
@@ -83,6 +94,7 @@ def main(path):
         w = f"sessions[{i}]"
         check_type(w + ".id", need(s, "id", w), (int,))
         check_type(w + ".name", need(s, "name", w), (str,), True)
+        cap(w, s, "name")
         check_type(w + ".host", need(s, "host", w), (int,), True)
         check_type(w + ".current", need(s, "current", w), (bool,))
         check_type(w + ".locked", need(s, "locked", w), (bool,))
@@ -102,6 +114,8 @@ def main(path):
         check_type(w + ".position", need(t, "position", w), (int,), True)
         check_type(w + ".title", need(t, "title", w), (str,), True)
         check_type(w + ".name", need(t, "name", w), (str,), True)
+        cap(w, t, "title")
+        cap(w, t, "name")
         key = (session_rank.get(t.get("session"), 10**9), t.get("position") or 0)
         if previous is not None and key < previous:
             bad(w, "out of Tern's order (session, then position)")
@@ -120,6 +134,7 @@ def main(path):
         kind = need(p, "kind", w)
         check_type(w + ".kind", kind, (str,), True)
         check_type(w + ".title", need(p, "title", w), (str,), True)
+        cap(w, p, "title")
         rank = tab_rank.get(tab, 10**9)
         if previous is not None and rank < previous:
             bad(w, "out of Tern's order (tab order)")
@@ -131,6 +146,8 @@ def main(path):
             continue
         check_type(w + ".cwd", need(p, "cwd", w), (str,), True)
         check_type(w + ".program", need(p, "program", w), (str,), True)
+        cap(w, p, "cwd")
+        cap(w, p, "program")
         for key in ("parked", "floating", "busy", "at_prompt", "alert"):
             check_type(f"{w}.{key}", need(p, key, w), (bool,))
         check_type(w + ".exited", need(p, "exited", w), (int,), True)
@@ -159,6 +176,8 @@ def main(path):
                 if unicodedata.category(model[-1]) == "Co" or model != model.strip():
                     bad(a + ".model", "ends in a private-use glyph or blank")
             check_type(a + ".command", need(agent, "command", a), (str,), True)
+            cap(a, agent, "command")
+            cap(a, agent, "model")
             msg = need(agent, "last_message", a)
             if check_type(a + ".last_message", msg, (str,), True):
                 if len(msg) > MESSAGE_CHARS:
@@ -176,6 +195,10 @@ def main(path):
         check_type(w + ".ok", ok, (bool,))
         if ok is False:
             check_type(w + ".error", need(r, "error", w), (str,))
+        if "lines_dropped" in r:
+            check_type(w + ".lines_dropped", r["lines_dropped"], (bool,))
+            if "lines" in r:
+                bad(w, "lines_dropped together with lines")
         if "lines" in r:
             for j, line in enumerate(r["lines"]):
                 if not isinstance(line, str) or len(line) > LINE_CHARS:
