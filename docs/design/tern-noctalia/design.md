@@ -80,3 +80,8 @@ Lead rendered all nine boards locally (renders kept outside the repo); no overfl
 - Last lines: plain text, one fetch per press, through a new bridge command.
 - Not built: dropping a folder on the capsule.
 - Open question 2 (layer keyboard on demand from IPC): to be proven in the build; fallback is the same key opening the panel with the longest waiter selected.
+
+### 2026-12-14 (after the build, decided and implemented)
+
+- Text sizes on the boards are Noctalia units, not screen pixels: everything textual is 1.2× the drawn size (tags 13.2 px, row titles 15.6 px, questions 16.8 px; bar counts 15.6 px like the neighbouring widgets). Panel 500 × 960, sheet 720 × 360. Shapes and the mark keep their pixel sizes.
+- Folding departs from boards 3 and 4: no fixed "past ~16 rows". Every agent is listed when the list fits; idle-and-seen agents fold into "N quiet" only when it does not; sessions collapse to counts only when the folded list would scroll by more than a quarter of the list area. A fold or unfold by hand sticks.
