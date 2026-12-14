@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tern interaction and keyboard map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.nf{font-family:"JetBrainsMono Nerd Font","JetBrainsMono NF","Symbols Nerd Font Mono","JetBrains Mono",monospace;font-weight:400}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:1.4;border:1px solid #2E2E2E;border-radius:10px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #2E2E2E}
+.t thead th{background:#212121;color:#8C8B8B;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+kbd{font-family:"JetBrains Mono",monospace;font-size:12px;color:#EEFFFF;background:#2A2A2A;border:1px solid #474747;border-bottom-width:2px;border-radius:4px;padding:0 5px;white-space:nowrap}
+.step{flex:1;min-width:0;background:#212121;border:1px solid #2E2E2E;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;font:inherit;font-size:12px;font-weight:600;border:1px solid #474747;background:#2A2A2A;color:#EEFFFF;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:40px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1080px">
+<div class="k">Board 5 of 9 · Docket · acting</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">From “someone waits” to “I’m in that pane” in one click</h1>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="k">The waiting-to-pane path</div>
+<div style="display:flex;gap:12px;align-items:stretch">
+<div class="step"><div class="k" style="color:#FF9800">1 · See</div><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:6px;background:#49361B;border:1px solid #FF9800;color:#FF9800;width:max-content"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6Z" fill="currentColor"/></svg><span class="nf" style="font-size:14px">󰌢</span><span style="font-size:11px;font-weight:700;letter-spacing:.04em">FORGE</span><span style="font-size:11px;font-weight:600">14m</span></span><span>Tern’s notification already fired; the bar keeps the fact visible, named.</span></div>
+<div style="display:flex;align-items:center;color:#474747;font-size:22px">›</div>
+<div class="step"><div class="k" style="color:#FF9800">2 · Click the chip</div><span>Left click on the chip itself — not the capsule — sends <span class="mono" style="color:#EEFFFF">focus_pane(id)</span>. Scroll over the chip first to name the other waiter instead.</span></div>
+<div style="display:flex;align-items:center;color:#474747;font-size:22px">›</div>
+<div class="step"><div class="k" style="color:#FF9800">3 · Tern moves</div><span>Tern switches to session <span class="mono" style="color:#EEFFFF">harbor</span>, its tab, the pane; Hyprland follows to Tern’s workspace (on kite: the remote pane in the local window).</span></div>
+<div style="display:flex;align-items:center;color:#474747;font-size:22px">›</div>
+<div class="step"><div class="k" style="color:#FF9800">4 · The bar settles</div><span>Visiting clears unseen; when FORGE gets its answer it leaves waiting and the chip names the next waiter, <span class="nf" style="color:#FF9800">󰀵</span> ICLOUD. No waiters: back to counts.</span></div>
+</div>
+<div style="font-size:13px">Keyboard twin: <kbd>Super</kbd> <kbd>A</kbd> opens the triage sheet (board 7) with the longest waiter selected; <kbd>Enter</kbd> jumps. Two keys, no pointer.</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Mouse · bar capsule</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:24%">Target</th><th scope="col" style="width:22%">Left</th><th scope="col" style="width:20%">Middle</th><th scope="col" style="width:34%">Right · scroll · other</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="color:#FF9800">Waiting chip</th><td>Jump to that pane</td><td>Open panel</td><td>Menu: Jump · Interrupt · Open panel. Scroll: name the next / previous waiter (no action).</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Rest of capsule</th><td>Toggle panel</td><td>Show Tern window</td><td>Menu: New agent… · Refresh · Open Tern · Settings</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Not running</th><td>Start Tern</td><td>Start Tern</td><td>Menu: Start Tern · Start with a new agent…</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Hover</th><td>Tooltip, key/value</td><td><br></td><td>Counts, waiter tags and ages, hosts. Never a preview.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Drop a folder</th><td>New agent there</td><td><br></td><td>Dragging a directory from the file manager onto the capsule opens “New agent” with that folder chosen.</td></tr>
+</tbody>
+</table>
+<div class="k" style="margin-top:12px">Mouse · panel rows</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:24%">Target</th><th scope="col" style="width:30%">Left</th><th scope="col" style="width:46%">Right · hover</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="color:#EEFFFF">Agent row</th><td>Jump to pane</td><td>Hover swaps model + age for <b>Interrupt</b> and <b>Stop</b> icon buttons. Right: native menu with Jump, Last lines, Interrupt, Stop…, Copy title.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Shell row</th><td>Jump to pane</td><td>Hover: <b>Last lines</b>, <b>Close</b>. Right: same plus Copy command.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Session header</th><td>Fold / unfold</td><td>Right: Switch to session · New agent here.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">“N quiet”</th><td>Unfold quiet agents</td><td><br></td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Keyboard · panel and triage sheet</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Keys</th><th scope="col" style="width:70%">Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>k</kbd> <kbd>j</kbd></td><td>Move selection (opens on the longest waiter)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd><kbd>Tab</kbd></td><td>Next / previous item that needs me (waiting, then unseen)</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Jump to the selected pane; the panel closes</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Fold / unfold the selected session</td></tr>
+<tr><td><kbd>l</kbd></td><td>Last lines of the pane, fetched once, shown in the row</td></tr>
+<tr><td><kbd>x</kbd></td><td>Interrupt the turn (asks in the row, then <kbd>x</kbd> again)</td></tr>
+<tr><td><kbd>Shift</kbd><kbd>X</kbd></td><td>Stop the agent / close the shell (asks in the row)</td></tr>
+<tr><td><kbd>n</kbd></td><td>New agent in the selected row’s session</td></tr>
+<tr><td><kbd>/</kbd></td><td>Filter by tag, title, session or host</td></tr>
+<tr><td><kbd>r</kbd></td><td>Reply to the selected waiting agent (optional layer)</td></tr>
+<tr><td><kbd>Shift</kbd><kbd>R</kbd></td><td>Ask Tern for a fresh snapshot</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel the open question in a row, else close</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Stop and close · confirmed inside the row</div>
+<div style="background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;width:460px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;background:#2A2A2A;font-size:13px;white-space:nowrap"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#82AAFF;flex:none"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nf" style="font-size:14px">󰐱</span><span style="font-size:11px;font-weight:700;letter-spacing:.04em">ATLAS</span><span style="flex:1;color:#EEFFFF;overflow:hidden;text-overflow:ellipsis">Migrate tile cache to zstd</span><button class="btn" style="height:24px;width:24px;padding:0;justify-content:center;background:transparent" type="button" aria-label="Interrupt"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2v6M7 2v6" stroke="#B0BEC5" stroke-width="1.6" stroke-linecap="round"/></svg></button><button class="btn" style="height:24px;width:24px;padding:0;justify-content:center;background:transparent" type="button" aria-label="Stop"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1" fill="#B0BEC5"/></svg></button></div>
+<div style="font-size:11px;color:#8C8B8B;padding:0 8px">Hover: icon buttons replace model and age</div>
+<div style="display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px 4px 10px;border-radius:6px;border:1px solid #FF5370;background:#2B1E21;font-size:13px;margin-top:6px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex:none"><rect x="2" y="2" width="6" height="6" rx="1" fill="#FF5370"/></svg><span style="flex:1;color:#EEFFFF">Stop <b>ATLAS</b>? Its 2 h turn ends now.</span><button class="btn" style="outline:2px solid #82AAFF;outline-offset:1px" type="button">Cancel</button><button class="btn" style="background:#FF5370;border-color:#FF5370;color:#212121" type="button">Stop</button></div>
+<div style="display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px 4px 10px;border-radius:6px;border:1px solid #FF5370;background:#2B1E21;font-size:13px"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="flex:none"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="#FF5370" stroke-width="2" stroke-linecap="round"/></svg><span style="flex:1;color:#EEFFFF">Close the shell running <span class="mono">cargo test</span>?</span><button class="btn" type="button">Cancel</button><button class="btn" style="background:#FF5370;border-color:#FF5370;color:#212121" type="button">Close</button></div>
+<div style="display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px 4px 10px;border-radius:6px;border:1px solid #FF9800;background:#2A2419;font-size:13px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex:none"><path d="M3 2v6M7 2v6" stroke="#FF9800" stroke-width="1.6" stroke-linecap="round"/></svg><span style="flex:1;color:#EEFFFF">Interrupt <b>LEDGER</b>’s turn?</span><button class="btn" type="button">Cancel</button><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">Interrupt</button></div>
+</div>
+<div style="font-size:13px;line-height:1.5">The row turns into its own question; nothing else in the panel moves. Focus lands on Cancel. Pressing the same key again (<kbd>x</kbd>, <kbd>Shift</kbd><kbd>X</kbd>) confirms; <kbd>Esc</kbd> or 5 s without input cancels. The row never leaves until Tern reports the new state.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">New agent, with a first prompt</div>
+<div style="background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;width:460px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px;font-weight:600;color:#EEFFFF">New agent</span><span style="flex:1"></span><span style="font-size:12px;color:#8C8B8B">Esc to go back</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="na-s" style="font-size:12px;font-weight:600;color:#8C8B8B">Session</label><div id="na-s" style="display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border:1px solid #474747;border-radius:6px;background:#1A1A1A;font-size:14px;color:#EEFFFF"><span>beacon</span><span class="mono" style="font-size:12px;color:#8C8B8B">~/code/beacon</span><span style="flex:1"></span><span style="color:#8C8B8B">⌄</span></div><div style="font-size:12px;color:#8C8B8B">Defaults to the selected row’s session, else the last one used. The list is Tern’s sessions, then “Other folder…”.</div></div>
+<div style="display:flex;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#8C8B8B">Host</span><div style="display:flex;height:32px;border:1px solid #474747;border-radius:6px;overflow:hidden;font-size:13px"><span style="display:flex;align-items:center;padding:0 12px;background:#82AAFF;color:#212121;font-weight:600">forge</span><span style="display:flex;align-items:center;padding:0 12px">kite</span></div></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#8C8B8B">Model</span><div style="display:flex;align-items:center;height:32px;padding:0 10px;border:1px solid #474747;border-radius:6px;font-size:13px;color:#EEFFFF">omp default<span style="flex:1"></span><span style="color:#8C8B8B">⌄</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="na-p" style="font-size:12px;font-weight:600;color:#8C8B8B">First prompt (optional)</label><input id="na-p" type="text" value="Find why the websocket reconnect test flakes on CI" style="height:38px;padding:0 10px;border:1px solid #82AAFF;border-radius:6px;background:#1A1A1A;color:#EEFFFF;font:inherit;font-size:14px;outline:none"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" style="height:32px;background:transparent" type="button">Cancel</button><button class="btn" style="height:32px;background:#FF9800;border-color:#FF9800;color:#212121" type="button">Start and jump ↵</button></div>
+</div>
+<div style="font-size:13px;line-height:1.5">Opens in place inside the panel (same 460 × 880 frame). <kbd>Enter</kbd> starts and jumps; <kbd>Ctrl</kbd><kbd>Enter</kbd> starts and stays in the panel, so I can fire three agents in a row. The new row appears in its session with the arc spinning once Tern reports it.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Last lines · fetched on request</div>
+<div style="background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;width:460px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;background:#2A2A2A;font-size:13px;white-space:nowrap"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#82AAFF;flex:none"><path d="M2.5 3 6 6 2.5 9M7 9.5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mono" style="flex:1;font-size:12px">cargo test --workspace</span><span style="font-size:11px;color:#8C8B8B">shell</span><span style="font-size:12px;color:#8C8B8B">3m</span></div>
+<div class="mono" style="font-size:12px;line-height:1.55;background:#1A1A1A;border-radius:6px;padding:8px 10px;color:#B0BEC5;white-space:pre">test ws::reconnect_backoff ... <span style="color:#C3E88D">ok</span>
+test ws::reconnect_after_close ... <span style="color:#C3E88D">ok</span>
+test ws::reconnect_under_load ... <span style="color:#FFCB6B">running</span>
+test ws::frame_split ... <span style="color:#C3E88D">ok</span></div>
+<div style="font-size:11px;color:#8C8B8B;padding:0 2px">Snapshot from 11:42:07 · <kbd>l</kbd> again to refresh · <kbd>Esc</kbd> to fold</div>
+</div>
+<div style="font-size:13px;line-height:1.5">Plain text, last 4–8 lines, monospace, Tern’s ANSI colours mapped to the terminal palette. Fetched once per press, never polled, and dropped when the panel closes.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

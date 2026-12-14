@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tern launcher provider</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.nf{font-family:"JetBrainsMono Nerd Font","JetBrainsMono NF","Symbols Nerd Font Mono","JetBrains Mono",monospace;font-weight:400}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+.l{width:660px;box-sizing:border-box;background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.q{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:9px;background:#1A1A1A;border:1px solid #474747;font-size:16px;color:#EEFFFF;margin-bottom:6px}
+.res{display:flex;align-items:center;gap:12px;height:52px;padding:0 12px;border-radius:9px}
+.g{width:28px;height:28px;border-radius:7px;background:#2A2A2A;display:flex;align-items:center;justify-content:center;flex:none}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tt{font-size:14px;color:#EEFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;color:#8C8B8B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b{font-size:11px;font-weight:700;border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:"JetBrains Mono",monospace;font-size:12px;color:#EEFFFF;background:#2A2A2A;border:1px solid #474747;border-bottom-width:2px;border-radius:4px;padding:0 5px}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:40px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1080px">
+<div class="k">Board 6 of 9 · Docket · launcher provider</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">/t — find anything in Tern, or start it</h1>
+<p style="margin:0;font-size:15px;line-height:1.55">One prefix, three intents read from the query: jump to a session, tab or agent by name; act on whoever waits; start a new agent with the typed text as its first prompt. The launcher is a surface I opened, so waiting rows may show their question here.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">1 · Just “/t” — who needs me, then sessions</div>
+<div class="l">
+<div class="q"><span class="mono" style="color:#FF9800">/t</span><span style="width:1px;height:20px;background:#EEFFFF"></span></div>
+<div class="res" style="background:#2E2A24;outline:1px solid #FF9800"><div class="g"><span class="nf" style="font-size:16px;color:#FF9800">󰌢</span></div><div class="tx"><div class="tt"><b style="color:#FF9800;font-size:12px;letter-spacing:.04em">FORGE</b> Rebuild the release pipeline</div><div class="st" style="color:#B0BEC5">“Should I drop the arm64 musl target, or keep building it on the slow…”</div></div><span class="b" style="background:#FF9800;color:#212121">◆ 14m</span></div>
+<div class="res"><div class="g"><span class="nf" style="font-size:16px;color:#FF9800">󰀵</span></div><div class="tx"><div class="tt"><b style="color:#FF9800;font-size:12px;letter-spacing:.04em">ICLOUD</b> Move the photo library</div><div class="st" style="color:#B0BEC5">“Are you at the Mac for the iCloud step?” · kite</div></div><span class="b" style="border:1px solid #FF9800;color:#FF9800">◆ &lt;1m</span></div>
+<div class="res"><div class="g"><span class="nf" style="font-size:16px;color:#80CBC4">󰙨</span></div><div class="tx"><div class="tt"><b style="font-size:12px;letter-spacing:.04em;color:#B0BEC5">TILES</b> Profile the tile renderer</div><div class="st">Finished while away · atlas</div></div><span class="b" style="color:#80CBC4;border:1px solid #80CBC4">● 22m</span></div>
+<div class="res"><div class="g"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="#B0BEC5" stroke-width="1.4"/><path d="M2 6.5h12" stroke="#B0BEC5" stroke-width="1.4"/></svg></div><div class="tx"><div class="tt">harbor</div><div class="st">Session · 3 agents · ~/code/harbor</div></div><span class="b" style="color:#8C8B8B">session</span></div>
+<div class="res"><div class="g"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="#B0BEC5" stroke-width="1.4"/><path d="M2 6.5h12" stroke="#B0BEC5" stroke-width="1.4"/></svg></div><div class="tx"><div class="tt">atlas</div><div class="st">Session · 2 agents · ~/code/atlas</div></div><span class="b" style="color:#8C8B8B">session</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">2 · “/t atl” — names, across levels</div>
+<div class="l">
+<div class="q"><span class="mono" style="color:#FF9800">/t</span><span>atl</span><span style="width:1px;height:20px;background:#EEFFFF"></span></div>
+<div class="res" style="background:#2A2A2A;outline:1px solid #82AAFF"><div class="g"><span class="nf" style="font-size:16px;color:#82AAFF">󰐱</span></div><div class="tx"><div class="tt"><b style="font-size:12px;letter-spacing:.04em;color:#EEFFFF"><u>ATL</u>AS</b> Migrate tile cache to zstd</div><div class="st">Working · Fable 5.2 · atlas · forge</div></div><span class="b" style="color:#82AAFF;border:1px solid #82AAFF">◠ 2h</span></div>
+<div class="res"><div class="g"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="#B0BEC5" stroke-width="1.4"/><path d="M2 6.5h12" stroke="#B0BEC5" stroke-width="1.4"/></svg></div><div class="tx"><div class="tt"><u>atl</u>as</div><div class="st">Session · 2 agents · ~/code/atlas</div></div><span class="b" style="color:#8C8B8B">session</span></div>
+<div class="res"><div class="g"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h5l1.5-2H14v10H2Z" fill="none" stroke="#B0BEC5" stroke-width="1.4" stroke-linejoin="round"/></svg></div><div class="tx"><div class="tt">renderer</div><div class="st">Tab 2 in <u>atl</u>as · 1 agent, 1 shell</div></div><span class="b" style="color:#8C8B8B">tab</span></div>
+<div class="res"><div class="g"><span class="nf" style="font-size:16px;color:#80CBC4">󰙨</span></div><div class="tx"><div class="tt"><b style="font-size:12px;letter-spacing:.04em;color:#B0BEC5">TILES</b> Profile the tile renderer</div><div class="st">Finished while away · <u>atl</u>as</div></div><span class="b" style="color:#80CBC4;border:1px solid #80CBC4">● 22m</span></div>
+<div class="res"><div class="g" style="background:#3A2A12"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="tx"><div class="tt">New agent in atlas</div><div class="st">No first prompt · forge</div></div><span class="b" style="color:#8C8B8B">new</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">3 · “/t fix the flaky reconnect test” — a prompt</div>
+<div class="l">
+<div class="q"><span class="mono" style="color:#FF9800">/t</span><span>fix the flaky reconnect test</span><span style="width:1px;height:20px;background:#EEFFFF"></span></div>
+<div class="res" style="background:#2E2A24;outline:1px solid #FF9800"><div class="g" style="background:#3A2A12"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="tx"><div class="tt">Start an agent in <b>beacon</b>: “fix the flaky reconnect test”</div><div class="st">beacon was used last · forge · omp default model</div></div><span class="b" style="background:#FF9800;color:#212121">↵ start</span></div>
+<div class="res"><div class="g" style="background:#3A2A12"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="tx"><div class="tt">…in another session or folder</div><div class="st">Opens the New agent form with this prompt filled in</div></div><span class="b" style="color:#8C8B8B">choose</span></div>
+<div class="res"><div class="g"><span class="nf" style="font-size:16px;color:#82AAFF">󰃤</span></div><div class="tx"><div class="tt"><b style="font-size:12px;letter-spacing:.04em;color:#EEFFFF">BEACON</b> Fix the flaky websocket test</div><div class="st">Already working on something close · beacon · 4m</div></div><span class="b" style="color:#82AAFF;border:1px solid #82AAFF">◠ 4m</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="k">How the query is read</div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5">
+<div><b style="color:#EEFFFF">Names first.</b> Fuzzy match over agent tag, title, session, tab and host. Ranking: waiting › unseen › exact tag › session › tab › title words. Matches are underlined, not coloured.</div>
+<div><b style="color:#EEFFFF">A prompt when it reads like one.</b> Three or more words and no name match above the threshold: “Start an agent…” goes first. Otherwise it is the last result, always present, so Enter is never a surprise.</div>
+<div><b style="color:#EEFFFF">Choosing the folder.</b> <span class="mono" style="color:#EEFFFF">/t atlas: bump the zstd level</span> → session atlas. <span class="mono" style="color:#EEFFFF">/t @kite …</span> → host kite. Neither: the last session I started an agent in, named in the subtitle so the guess is visible before Enter.</div>
+<div><b style="color:#EEFFFF">Actions.</b> <kbd>Enter</kbd> jumps or starts. Where Noctalia offers a secondary action on a result: <kbd>Shift</kbd><kbd>Enter</kbd> on an agent opens the panel with it selected; on a prompt it starts without jumping.</div>
+<div><b style="color:#EEFFFF">Badges</b> carry the state shape and age as text (◆ ● ◠ ✕) — the launcher’s badge is text, so the shape is a character there, not an image.</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

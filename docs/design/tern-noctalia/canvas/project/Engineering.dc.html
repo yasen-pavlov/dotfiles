@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tern plugin engineering notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace;font-size:12px;color:#EEFFFF}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:1.4;border:1px solid #2E2E2E;border-radius:10px}
+.t th,.t td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid #2E2E2E}
+.t thead th{background:#212121;color:#8C8B8B;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:36px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1120px">
+<div class="k">Board 9 of 9 · engineering notes</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">What each element reads, what it calls, and what it costs</h1>
+<p style="margin:0;font-size:15px;line-height:1.55">Field and command names below are my placeholders for Tern’s real ones; the shape of the data is from the brief. One Luau <b style="color:#EEFFFF">service</b> owns the snapshot and talks to the local Tern only (kite’s agents arrive through forge’s Tern); the bar entry, panel, sheet and launcher provider render from it and never talk to Tern themselves.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Element → snapshot field → command</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:20%">Element</th><th scope="col" style="width:44%">Reads</th><th scope="col" style="width:36%">Calls</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="color:#FF9800">Bar · waiting chip</th><td><span class="mono">pane.state == waiting_input</span>, oldest <span class="mono">pane.since</span>; glyph + tag parsed from <span class="mono">pane.title</span></td><td>left <span class="mono">focus_pane(id)</span> · right menu adds <span class="mono">interrupt(id)</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Bar · +N, working, unseen</th><td>counts of waiting − 1, <span class="mono">working</span>, <span class="mono">pane.unseen</span>; ✕ when any unseen item has <span class="mono">shell.last.exit ≠ 0</span> or <span class="mono">state == exited</span></td><td>left toggles panel (local)</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Bar · host badge</th><td><span class="mono">host.connected == false</span>, <span class="mono">host.name</span></td><td>—</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Bar · window closed / not running</th><td><span class="mono">tern.window_open</span>, <span class="mono">tern.running</span> (socket present)</td><td><span class="mono">open_window()</span> · exec <span class="mono">tern</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Tooltip</th><td>the same aggregates + waiter tags and ages; <b>never</b> <span class="mono">pane.preview</span></td><td>—</td></tr>
+<tr><th scope="row" style="color:#FF9800">Needs-you card</th><td><span class="mono">title, preview, model, folder, session.name, host.name, since</span></td><td><span class="mono">focus_pane</span> · <span class="mono">interrupt</span> · <span class="mono">reply(id, text)</span> (candidate)</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Agent row</th><td><span class="mono">state, unseen, title, model, since</span>; folded when <span class="mono">idle ∧ ¬unseen</span></td><td><span class="mono">focus_pane</span> · <span class="mono">interrupt</span> · <span class="mono">stop</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Shell row</th><td>shown when <span class="mono">running ∧ now − running.started &gt; 5 s</span>, or <span class="mono">unseen</span>; <span class="mono">running.cmd</span> or <span class="mono">last.cmd, last.exit, last.duration</span></td><td><span class="mono">focus_pane</span> · <span class="mono">close_shell</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Session header</th><td><span class="mono">session.name</span>, host if remote, per-state counts in 25 + mode</td><td>menu <span class="mono">switch_session(id)</span> · <span class="mono">new_agent(folder)</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Last lines</th><td>result of the call, plain text, dropped on close</td><td><span class="mono">pane_tail(id, 8)</span>, once per press</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">New agent form</th><td>sessions (name, folder, host), last-used session (plugin state)</td><td><span class="mono">new_agent(folder, host, model?, prompt?)</span> then <span class="mono">focus_pane</span> on the new id</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Launcher /t</th><td>index over session, tab, pane titles; query text</td><td><span class="mono">focus_pane</span> · <span class="mono">switch_session</span> · <span class="mono">new_agent(…, prompt)</span></td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Refresh</th><td>—</td><td><span class="mono">snapshot()</span></td></tr>
+</tbody>
+</table>
+<div style="font-size:13px;line-height:1.5">Title parsing: <span class="mono">^(\p{Co})\s+([A-Z0-9][A-Z0-9-]*):\s+(.+)$</span> → glyph, tag, title. No match (a hand-named pane): glyph falls back to the 16 px mark, tag to the session name in capitals.</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Timers and frame ticks</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">What</th><th scope="col" style="width:30%">Mechanism</th><th scope="col" style="width:40%">Runs when</th></tr></thead>
+<tbody>
+<tr><td>Bar content</td><td>change-driven</td><td>on each snapshot event that changes an aggregate</td></tr>
+<tr><td>Ages, loudness step</td><td>timer 60 s</td><td>only while ≥ 1 waiting (bar) or the panel is open</td></tr>
+<tr><td>Bar arc spinner</td><td>timer 150 ms, 4 frames</td><td>only while ≥ 1 working; setting “Still bar” turns it into a static arc</td></tr>
+<tr><td>Panel spinners, fades</td><td>frame tick</td><td>only while the panel is open</td></tr>
+<tr><td>Sheet slide</td><td>frame tick</td><td>200 ms after Send / Tab; idle otherwise</td></tr>
+<tr><td>In-row confirm</td><td>timer 5 s, one-shot</td><td>while a row asks</td></tr>
+<tr><td>Shell 5 s threshold</td><td>one-shot per running shell</td><td>until it shows or ends</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Drawn here, not buildable as drawn · fallback</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Drawn</th><th scope="col" style="width:60%">Build it as</th></tr></thead>
+<tbody>
+<tr><td>Inline SVG state shapes, arc spinner</td><td>tintable local SVG <span class="mono">image</span>s at final px size; spinner = 4 images</td></tr>
+<tr><td>Capsule grows over 200 ms</td><td>snap to the new width (bar has no frame tick)</td></tr>
+<tr><td>2 px focus ring with offset</td><td>row <span class="mono">border</span> switches to <span class="mono">secondary</span></td></tr>
+<tr><td>Underlined match in launcher</td><td>plain title; the badge shows the kind</td></tr>
+<tr><td>Coloured launcher badges</td><td>text badge with the shape as a character (◆ ● ◠ ✕)</td></tr>
+<tr><td>Window-closed corner on the mark</td><td>a second SVG asset, <span class="mono">mark-window.svg</span></td></tr>
+<tr><td>Keycaps in footers</td><td>plain 11 px labels</td></tr>
+<tr><td>Shadow on the sheet layer</td><td>border only, if layers draw no shadow</td></tr>
+<tr><td>Sheet with keyboard on any output</td><td>if a layer cannot grab keys on demand, Super A opens the panel by IPC instead</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="k">Assumed from Tern</div><div style="font-size:13px;line-height:1.5">A local socket or <span class="mono">tern ctl</span> giving a JSON snapshot plus change events; window-open and running flags; remote panes carried by the local Tern. If Tern offers only polling, the service polls every 2 s and diffs — the UI stays change-driven.</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="k">Wiring in this dotfiles repo</div><div style="font-size:13px;line-height:1.5">Plugin under <span class="mono">noctalia/</span> next to the others, linked by <span class="mono">link_files</span>; keybind <span class="mono">SUPER+A</span> in the Hyprland keybindings module under its own <span class="mono">-- N. TERN</span> section so the cheat sheet picks it up.</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="k">Rendered?</div><div style="font-size:13px;line-height:1.5">These boards were not rendered or screenshotted during design; sizes were checked by arithmetic. Nerd Font glyphs show only where JetBrainsMono Nerd Font is installed (it is on forge).</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

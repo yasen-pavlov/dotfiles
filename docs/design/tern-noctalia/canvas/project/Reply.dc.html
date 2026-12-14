@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Triage sheet and reply layer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.nf{font-family:"JetBrainsMono Nerd Font","JetBrainsMono NF","Symbols Nerd Font Mono","JetBrains Mono",monospace;font-weight:400}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+kbd{font-family:"JetBrains Mono",monospace;font-size:12px;color:#EEFFFF;background:#2A2A2A;border:1px solid #474747;border-bottom-width:2px;border-radius:4px;padding:0 5px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;font:inherit;font-size:12px;font-weight:600;border:1px solid #474747;background:#2A2A2A;color:#EEFFFF;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:1.45;border:1px solid #2E2E2E;border-radius:10px}
+.t th,.t td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #2E2E2E}
+.t thead th{background:#212121;color:#8C8B8B;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:40px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1120px">
+<div class="k">Board 7 of 9 · Docket · the one bolder surface, and the optional reply</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">The triage sheet: a keyboard-summoned layer that walks whoever waits</h1>
+<p style="margin:0;font-size:15px;line-height:1.55">Bar widgets cannot take keyboard focus, so the bar alone always needs the mouse. <kbd>Super</kbd> <kbd>A</kbd> (a Hyprland bind calling the plugin over IPC) shows a 720 px layer under the bar on the focused output, with keyboard. It shows one waiter at a time, large, with the whole question. The reply field (orange, below) is the optional layer: take it away and the sheet still works with Jump and Interrupt.</p>
+</div>
+
+<div style="display:flex;gap:48px;align-items:flex-start">
+<div style="width:1000px;flex:none;height:620px;border-radius:12px;background:#1B2430;position:relative;overflow:hidden">
+<div style="position:absolute;left:24px;top:64px;width:420px;height:520px;border-radius:10px;background:#141A22;border:1px solid #26303D"></div>
+<div style="position:absolute;left:460px;top:64px;width:516px;height:520px;border-radius:10px;background:#141A22;border:1px solid #26303D"></div>
+<div style="position:absolute;left:0;top:0;right:0;height:45px;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 12px;box-sizing:border-box">
+<span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 4px;border:1px solid #474747;border-radius:9px;background:rgba(50,50,50,.5);white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:6px;background:#49361B;border:1px solid #FF9800;color:#FF9800"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6Z" fill="currentColor"/></svg><span class="nf" style="font-size:14px">󰌢</span><span style="font-size:11px;font-weight:700;letter-spacing:.04em">FORGE</span><span style="font-size:11px;font-weight:600">14m</span></span><span style="font-size:11px;font-weight:700;color:#FF9800">+1</span></span>
+<span style="display:inline-block;width:46px;height:28px;border:1px solid #474747;border-radius:9px;background:rgba(50,50,50,.5);box-sizing:border-box;opacity:.6"></span><span style="display:inline-block;width:46px;height:28px;border:1px solid #474747;border-radius:9px;background:rgba(50,50,50,.5);box-sizing:border-box;opacity:.6"></span><span style="display:inline-block;width:80px;height:28px;border:1px solid #474747;border-radius:9px;background:rgba(50,50,50,.5);box-sizing:border-box;opacity:.6"></span>
+</div>
+<div style="position:absolute;left:140px;top:53px;width:720px;box-sizing:border-box;background:#212121;border:1px solid #474747;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:10px"><span class="k" style="color:#FF9800">Needs you · 1 of 2</span><span style="flex:1"></span><span style="font-size:12px;color:#8C8B8B"><kbd>Tab</kbd> next · <kbd>Esc</kbd> close</span></div>
+<div style="display:flex;align-items:center;gap:10px"><span class="nf" style="font-size:22px;color:#FF9800">󰌢</span><span style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#FF9800">FORGE</span><span style="font-size:20px;font-weight:600;color:#EEFFFF">Rebuild the release pipeline</span><span style="flex:1"></span><span style="font-size:13px;font-weight:700;color:#212121;background:#FF9800;border-radius:5px;padding:2px 8px">◆ 14m</span></div>
+<div style="font-size:12px;color:#8C8B8B">Opus 5.5 · harbor · tab 2 · forge</div>
+<div style="font-size:16px;line-height:1.5;color:#EEFFFF;background:#1A1A1A;border-radius:9px;padding:12px 14px">Should I drop the arm64 musl target, or keep building it on the slow runner? The last three runs took 41 minutes each, and nobody has downloaded the musl build since 0.7.</div>
+<div style="display:flex;flex-direction:column;gap:6px;border:1px solid #FF9800;border-radius:9px;padding:10px 12px;background:#2A2419">
+<label for="rp" style="font-size:12px;font-weight:600;color:#FF9800">Reply · typed into the pane, then Enter</label>
+<input id="rp" type="text" value="Drop it, and note the removal in the 0.9 changelog." style="height:38px;padding:0 10px;border:1px solid #474747;border-radius:6px;background:#1A1A1A;color:#EEFFFF;font:inherit;font-size:14px;outline:none">
+</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#8C8B8B"><kbd>Enter</kbd> send · <kbd>Ctrl</kbd><kbd>Enter</kbd> send and jump</span><span style="flex:1"></span><button class="btn" style="background:transparent" type="button">Interrupt <kbd>x</kbd></button><button class="btn" type="button">Jump <kbd>j</kbd></button><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">Send ↵</button></div>
+<div style="display:flex;align-items:center;gap:8px;border-top:1px solid #2E2E2E;padding-top:10px;font-size:13px;white-space:nowrap"><span style="color:#8C8B8B">Next</span><span class="nf" style="color:#FF9800">󰀵</span><b style="font-size:11px;letter-spacing:.04em;color:#FF9800">ICLOUD</b><span style="color:#EEFFFF">Move the photo library</span><span style="color:#8C8B8B">&lt;1m · kite</span><span style="flex:1"></span><span style="color:#8C8B8B">Then unseen:</span><span class="nf" style="color:#80CBC4">󰙨</span><span class="nf" style="color:#80CBC4">󰨳</span><svg width="9" height="9" viewBox="0 0 12 12" aria-label="1 failed shell" role="img"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="#FF5370" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+</div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div class="k">The reply, step by step (panel or sheet)</div>
+<div style="background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12px;font-weight:600;color:#8C8B8B">1 · Typing (press <kbd>r</kbd>, or click Reply)</div>
+<div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #82AAFF;border-radius:6px;background:#1A1A1A;font-size:14px;color:#EEFFFF">Yes, I’m at the Mac now<span style="width:1px;height:18px;background:#EEFFFF"></span></div>
+<div style="font-size:12px;font-weight:600;color:#8C8B8B;margin-top:4px">2 · Sent, until Tern reports a new state</div>
+<div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:6px;background:#2A2A2A;font-size:13px"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 5 9.2 10 3" fill="none" stroke="#C3E88D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#EEFFFF">Sent to ICLOUD</span><span style="color:#8C8B8B">· still waiting on Tern…</span></div>
+<div style="font-size:12px;font-weight:600;color:#8C8B8B;margin-top:4px">3 · Tern says working → card leaves, next waiter slides up (200 ms)</div>
+<div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:6px;background:#2A2A2A;font-size:13px;color:#82AAFF"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span style="color:#EEFFFF">ICLOUD is working</span></div>
+<div style="font-size:12px;font-weight:600;color:#8C8B8B;margin-top:4px">Failed (host gone, pane closed)</div>
+<div style="display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #FF5370;background:#2B1E21;font-size:13px"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="#FF5370" stroke-width="2" stroke-linecap="round"/></svg><span style="color:#EEFFFF;flex:1">Not sent: kite is disconnected. Your text is kept.</span></div>
+</div>
+<div style="font-size:13px;line-height:1.5">The plugin never shows “sent” as done: it waits for Tern’s state. Replies are plain text + Enter. Tern does not tell a question from a permission menu or a plan approval, so for those the reply field still appears — with Jump as the safer default (see open questions).</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Bolder surfaces considered · one for v1</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:18%">Surface</th><th scope="col" style="width:12%">v1?</th><th scope="col" style="width:35%">What it would do</th><th scope="col" style="width:35%">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="color:#FF9800">Triage sheet (layer)</th><td style="color:#FF9800;font-weight:700">Yes</td><td>Keyboard-summoned, under the bar on the focused output, one waiter at a time with the whole question; Tab walks waiters then unseen.</td><td>The only way to act without the mouse. Earns its space because it exists only while I summon it, and closes itself after Jump or Send.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Edge strip (layer)</th><td>Later</td><td>A 3 px strip on the screen’s top edge, orange while anyone waits.</td><td>Says the same as the chip with less information; it would also cover the bar’s floating margin on every output.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Agent wall (desktop widget)</th><td>Later</td><td>A grid of agent tiles on the wallpaper, like direction C’s wall.</td><td>Only visible on an empty workspace — exactly where I am not when agents need me. Good for a second monitor; revisit with real use.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Control-centre tile</th><td>Later</td><td>“Agents: 2 waiting” with a tap to the panel.</td><td>Cheap, but a second door to the same room. Add when the panel is stable.</td></tr>
+<tr><th scope="row" style="color:#EEFFFF">Hanging tab (layer)</th><td>No</td><td>Direction C’s tab under the bar when someone starts waiting.</td><td>Covers window content unasked and repeats Tern’s notification. The chip already names the waiter.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tern panel, other states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.nf{font-family:"JetBrainsMono Nerd Font","JetBrainsMono NF","Symbols Nerd Font Mono","JetBrains Mono",monospace;font-weight:400}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+.p{width:460px;box-sizing:border-box;background:#212121;border:1px solid #474747;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.r{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em}
+.ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sh{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;border:1px solid #474747;background:#2A2A2A;color:#EEFFFF;cursor:pointer}
+.cap{font-size:13px;line-height:1.5;max-width:460px}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:36px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1080px">
+<div class="k">Board 4 of 9 · Docket · the panel’s other states</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">Crowded, calm, empty, degraded, off — and in light</h1>
+<p style="margin:0;font-size:15px;line-height:1.55">All at real width (460). Heights are trimmed to the content shown; the real panel is 880 tall and scrolls.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">A · 27 agents in 12 sessions</div>
+<div class="p" style="height:680px">
+<div style="display:flex;align-items:center;gap:8px;height:32px"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:16px;font-weight:600;color:#EEFFFF">Tern</span><span style="font-size:12px;color:#8C8B8B">27 agents · 12 sessions</span><span style="flex:1"></span><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">New agent</button></div>
+<label style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:1px solid #474747;border-radius:6px;background:#1A1A1A;font-size:13px;color:#8C8B8B"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#8C8B8B" stroke-width="1.5"/><path d="M9.2 9.2 12.5 12.5" stroke="#8C8B8B" stroke-width="1.5" stroke-linecap="round"/></svg><input type="text" placeholder="Filter by tag, title, session…  ( / )" aria-label="Filter agents" style="flex:1;border:0;background:transparent;color:#EEFFFF;font:inherit;outline:none"></label>
+<div class="sh" style="color:#FF9800;padding:0 2px"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6Z" fill="currentColor"/></svg>NEEDS YOU · 3</div>
+<div style="border:1px solid #FF9800;background:#2A2419;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><span class="nf" style="font-size:14px;color:#FF9800">󰌢</span><span class="tag" style="color:#FF9800">FORGE</span><span class="ttl" style="color:#EEFFFF">Rebuild the release pipeline</span><span style="font-size:12px;font-weight:700;color:#212121;background:#FF9800;border-radius:4px;padding:0 5px">31m</span></div><div style="font-size:13px;color:#EEFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Should I drop the arm64 musl target, or keep…</div></div>
+<div style="border:1px solid rgba(255,152,0,.55);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><span class="nf" style="font-size:14px;color:#FF9800">󰗑</span><span class="tag" style="color:#FF9800">RULES</span><span class="ttl" style="color:#EEFFFF">Tidy categorisation rules</span><span style="font-size:12px;font-weight:700;color:#FF9800">9m</span></div><div style="font-size:13px;color:#EEFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plan ready: 14 rules merged into 6. Approve?</div></div>
+<div style="border:1px solid rgba(255,152,0,.55);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><span class="nf" style="font-size:14px;color:#FF9800">󰀵</span><span class="tag" style="color:#FF9800">ICLOUD</span><span class="ttl" style="color:#EEFFFF">Move the photo library</span><span style="font-size:12px;font-weight:700;color:#FF9800">2m</span></div><div style="font-size:13px;color:#EEFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Are you at the Mac for the iCloud step?</div></div>
+<div style="display:flex;flex-direction:column;gap:0">
+<div class="sh" style="color:#B0BEC5">harbor<span style="flex:1"></span><span style="display:inline-flex;gap:8px;align-items:center;color:#82AAFF"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>2</span><span style="color:#8C8B8B;font-weight:500">3 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">atlas<span style="flex:1"></span><span style="display:inline-flex;gap:4px;align-items:center;color:#82AAFF"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1</span><span style="display:inline-flex;gap:4px;align-items:center;color:#80CBC4"><svg width="8" height="8" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>1</span><span style="color:#8C8B8B;font-weight:500">›</span></div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#80CBC4;flex:none"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg><span class="nf" style="font-size:14px">󰙨</span><span class="tag">TILES</span><span class="ttl" style="color:#EEFFFF">Profile the tile renderer</span><span style="font-size:12px;color:#80CBC4">22m</span></div>
+<div class="sh" style="color:#B0BEC5">notes<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">2 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">ledger<span style="flex:1"></span><span style="display:inline-flex;gap:4px;align-items:center;color:#82AAFF"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3</span><span style="color:#8C8B8B;font-weight:500">›</span></div>
+<div class="sh" style="color:#B0BEC5">beacon<span style="flex:1"></span><span style="display:inline-flex;gap:4px;align-items:center;color:#FF5370"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>1</span><span style="color:#8C8B8B;font-weight:500">›</span></div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#FF5370;flex:none"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mono ttl" style="font-size:12px">cargo test --workspace</span><span style="font-size:11px;font-weight:700;color:#FF5370">exit 101</span></div>
+<div class="sh" style="color:#B0BEC5">quarry · lantern · orbit · pylon<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">9 quiet ›</span></div>
+</div>
+<div style="display:flex;justify-content:flex-end"><span style="width:4px;height:60px;border-radius:2px;background:#474747"></span></div>
+</div>
+<div class="cap">Past ~16 rows the panel switches to <b style="color:#EEFFFF">collapsed sessions</b>: a session keeps rows only for unseen, failed or exited items; working and quiet become shape counts on its header (Tern order kept). Adjacent all-quiet sessions merge into one line. A filter field appears; “/” focuses it.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">B · Everything quiet (11 idle, all seen)</div>
+<div class="p" style="height:420px">
+<div style="display:flex;align-items:center;gap:8px;height:32px"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:16px;font-weight:600;color:#EEFFFF">Tern</span><span style="font-size:12px;color:#8C8B8B">forge · kite</span><span style="flex:1"></span><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">New agent</button></div>
+<div style="font-size:14px;color:#B0BEC5;padding:4px 8px 8px">All 11 agents are quiet. Your move, whenever.</div>
+<div style="display:flex;flex-direction:column">
+<div class="sh" style="color:#B0BEC5">harbor<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">2 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">atlas<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">2 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5;background:#2A2A2A;border-radius:6px">notes<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">1 quiet ⌄</span></div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#8C8B8B;flex:none"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="nf" style="font-size:14px">󰨳</span><span class="tag">WEEKLY</span><span class="ttl" style="color:#EEFFFF">Run the weekly review</span><span style="font-size:12px;color:#8C8B8B">1h</span></div>
+<div class="sh" style="color:#B0BEC5">ledger<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">2 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">beacon<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">2 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">scratch<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">1 quiet ›</span></div>
+<div class="sh" style="color:#B0BEC5">field · kite<span style="flex:1"></span><span style="color:#8C8B8B;font-weight:500">1 quiet ›</span></div>
+</div>
+</div>
+<div class="cap">Sessions with nothing going on are one 26 px line each, in Tern order. Unfolding shows idle agents with the hollow ring. The bar shows only the grey mark.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">C · Empty (Tern running, no agents)</div>
+<div class="p" style="height:320px;align-items:center;justify-content:center;gap:14px;text-align:center">
+<svg width="40" height="40" viewBox="0 0 16 16" aria-hidden="true" style="color:#474747"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg>
+<div style="font-size:16px;font-weight:600;color:#EEFFFF">No agents yet</div>
+<div style="font-size:13px;line-height:1.5;max-width:320px">Start one in a folder, with or without a first prompt. In the launcher, <span class="mono" style="color:#EEFFFF">/t fix the flaky test</span> does the same.</div>
+<button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121;height:38px" type="button">New agent…</button>
+</div>
+<div class="cap">No illustration, no tips carousel. One action, one hint, then out of the way.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">D · Degraded: Tern’s window is closed</div>
+<div class="p" style="height:420px">
+<div style="display:flex;align-items:center;gap:8px;height:32px"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="color:#8C8B8B"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:16px;font-weight:600;color:#EEFFFF">Tern</span><span style="flex:1"></span><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">Open Tern</button></div>
+<div style="display:flex;gap:10px;align-items:flex-start;background:#2A2A2A;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="#B0BEC5" stroke-width="1.4"/><path d="M2 6h12" stroke="#B0BEC5" stroke-width="1.4"/></svg><span>The window is closed, so Tern reports only <b style="color:#EEFFFF">working</b> or <b style="color:#EEFFFF">quiet</b>. Questions, unseen flags and shells come back when it opens.</span></div>
+<div style="display:flex;flex-direction:column">
+<div class="sh" style="color:#B0BEC5">harbor</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#82AAFF;flex:none"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nf" style="font-size:14px">󰂺</span><span class="tag">HARBOR</span><span class="ttl" style="color:#EEFFFF">Draft the 0.9 changelog</span><span style="font-size:12px;color:#8C8B8B">working</span></div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#8C8B8B;flex:none"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="nf" style="font-size:14px">󰌢</span><span class="tag">FORGE</span><span class="ttl" style="color:#EEFFFF">Rebuild the release pipeline</span><span style="font-size:12px;color:#8C8B8B">quiet</span></div>
+<div class="sh" style="color:#B0BEC5">atlas</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#82AAFF;flex:none"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nf" style="font-size:14px">󰐱</span><span class="tag">ATLAS</span><span class="ttl" style="color:#EEFFFF">Migrate tile cache to zstd</span><span style="font-size:12px;color:#8C8B8B">working</span></div>
+<div class="sh" style="color:#8C8B8B;font-weight:500">+ 5 sessions · 3 working, 5 quiet</div>
+</div>
+</div>
+<div class="cap">No ages (we lose “since”), no Jump — a jump needs the window. Clicking a row opens Tern at that pane. The word “working/quiet” is spelled out because the shapes alone would promise more than Tern gave us.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">E · Tern not running</div>
+<div class="p" style="height:260px;align-items:center;justify-content:center;gap:14px;text-align:center">
+<svg width="40" height="40" viewBox="0 0 16 16" aria-hidden="true" style="color:#8C8B8B"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="none" stroke="currentColor" stroke-width=".6" stroke-linejoin="round"/></svg>
+<div style="font-size:16px;font-weight:600;color:#EEFFFF">Tern is not running</div>
+<div style="display:flex;gap:8px"><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121;height:38px" type="button">Start Tern</button><button class="btn" style="height:38px;background:transparent" type="button">Start with a new agent…</button></div>
+</div>
+<div class="cap">Left-clicking the outline mark in the bar starts Tern directly; the panel only opens on right click or when started from the keyboard sheet. Nothing here pretends to know old state.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">F · Light palette (typical moment, top)</div>
+<div class="p" style="height:420px;background:#FAFAFA;border-color:#CFD8DC;color:#455A64">
+<div style="display:flex;align-items:center;gap:8px;height:32px"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="color:#263238"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:16px;font-weight:600;color:#263238">Tern</span><span style="font-size:12px;color:#5E6E77">forge · kite</span><span style="flex:1"></span><button class="btn" style="background:#FF9800;border-color:#FF9800;color:#212121" type="button">New agent</button></div>
+<div class="sh" style="color:#A65400;padding:0 2px"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6Z" fill="currentColor"/></svg>NEEDS YOU · 2</div>
+<div style="border:1px solid #E08600;background:#FFF3E0;border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap"><span class="nf" style="font-size:16px;color:#A65400">󰌢</span><span class="tag" style="color:#A65400">FORGE</span><span class="ttl" style="font-weight:600;color:#263238">Rebuild the release pipeline</span><span style="font-size:12px;font-weight:700;color:#212121;background:#FF9800;border-radius:4px;padding:1px 6px">14m</span></div><div style="font-size:14px;line-height:1.4;color:#263238">Should I drop the arm64 musl target, or keep building it on the slow runner?</div></div>
+<div style="display:flex;flex-direction:column">
+<div class="sh" style="color:#5E6E77">harbor</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#2F5FD0;flex:none"><path d="M6 1.6A4.4 4.4 0 1 1 1.6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nf" style="font-size:14px;color:#455A64">󰂺</span><span class="tag" style="color:#455A64">HARBOR</span><span class="ttl" style="color:#263238">Draft the 0.9 changelog</span><span style="font-size:12px;color:#5E6E77">31m</span></div>
+<div class="sh" style="color:#5E6E77">atlas</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#00796B;flex:none"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg><span class="nf" style="font-size:14px;color:#455A64">󰙨</span><span class="tag" style="color:#455A64">TILES</span><span class="ttl" style="color:#263238">Profile the tile renderer</span><span style="font-size:12px;color:#00796B">22m</span></div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="color:#C62845;flex:none"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mono ttl" style="font-size:12px;color:#455A64">rsync -a photos/ kite:archive/</span><span style="font-size:11px;font-weight:700;color:#C62845">exit 23</span></div>
+</div>
+</div>
+<div class="cap">Same structure, light roles. The accents darken for text (orange → <span class="mono">#A65400</span>, blue → <span class="mono">#2F5FD0</span>, teal → <span class="mono">#00796B</span>, red → <span class="mono">#C62845</span>, all ≥ 4.5:1 on <span class="mono">#FAFAFA</span>); solid orange fills keep <span class="mono">#FF9800</span> with dark text. Pairs on board 8.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

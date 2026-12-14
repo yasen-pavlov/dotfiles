@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tern tokens and mark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#171717}
+.mono{font-family:"JetBrains Mono","JetBrainsMono Nerd Font",monospace}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C8B8B;font-weight:600}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:1.4;border:1px solid #2E2E2E;border-radius:10px}
+.t th,.t td{text-align:left;vertical-align:middle;padding:7px 10px;border-bottom:1px solid #2E2E2E}
+.t thead th{background:#212121;color:#8C8B8B;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(255,255,255,.15)}
+</style>
+</helmet>
+<div style="width:1600px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:40px;font-family:'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;color:#B0BEC5;background:#171717">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1080px">
+<div class="k">Board 8 of 9 · tokens and mark</div>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:600;color:#EEFFFF">Every colour and size, with its role and its light pair</h1>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="k">The mark · a tern seen from below, bill up, forked tail</div>
+<div style="display:flex;gap:28px;align-items:flex-end;background:#212121;border-radius:12px;padding:28px">
+<svg width="160" height="160" viewBox="0 0 16 16" role="img" aria-label="Tern mark, large" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg>
+<div style="display:flex;gap:22px;align-items:flex-end">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:11px">32</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:11px">24</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:11px">16</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" style="color:#EEFFFF"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg><span style="font-size:11px">12</span></div>
+</div>
+<div style="display:flex;gap:10px;align-items:center;margin-left:auto"><div style="width:40px;height:40px;border-radius:9px;background:#FAFAFA;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="color:#263238"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg></div><div style="width:40px;height:40px;border-radius:9px;background:#FF9800;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="color:#212121"><path d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10 11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5.5 3.5 7 5Z" fill="currentColor"/></svg></div></div>
+</div>
+<div class="mono" style="font-size:12px;line-height:1.6;background:#0E1116;border:1px solid #2E2E2E;border-radius:10px;padding:14px 16px;color:#EEFFFF;white-space:pre-wrap">&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"&gt;
+  &lt;path fill="currentColor" d="M8 2.5 9 5 15.5 3.5 9.3 7.5 9.3 10
+    11.5 14.5 8 11.5 4.5 14.5 6.7 10 6.7 7.5 .5 3.5 7 5Z"/&gt;
+&lt;/svg&gt;</div>
+<div style="font-size:13px;line-height:1.5">One closed, mirror-symmetric polygon of 12 points; no strokes, no text. Swept wings (the tern’s long, narrow, angled wing), a pointed head for the bill, and a deep fork. At 16 px the wing is ≥ 1.6 px thick and each tail prong ≥ 1.1 px. A 1 px outline of the same path is the “not running” variant; a 5 px corner box over it is “window closed”. Original drawing, not traced from any logo.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Sizes · logical px, final on screen</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:42%">Token</th><th scope="col" style="width:22%">Value</th><th scope="col" style="width:36%">Source</th></tr></thead>
+<tbody>
+<tr><td class="mono">bar.capsule.h / inset</td><td>28 · 4 L, 6 R</td><td>Noctalia bar (given)</td></tr>
+<tr><td class="mono">bar.chip.h / radius / pad</td><td>22 · 6 · 0 7</td><td>radius base 6</td></tr>
+<tr><td class="mono">bar.mark</td><td>16</td><td>plugin</td></tr>
+<tr><td class="mono">state.shape.bar / row</td><td>9 / 11</td><td>plugin, odd sizes</td></tr>
+<tr><td class="mono">agent.glyph bar · row · card · sheet</td><td>14 · 14 · 16 · 22</td><td>JetBrainsMono Nerd Font</td></tr>
+<tr><td class="mono">type.tag</td><td>11 / 700, +4 %</td><td>mini 11</td></tr>
+<tr><td class="mono">type.count · age</td><td>12 / 600 · 11–12</td><td>mini–caption</td></tr>
+<tr><td class="mono">type.row.title · question · sheet.q</td><td>13 · 14 · 16</td><td>caption · body · title</td></tr>
+<tr><td class="mono">panel.size / pad / offset</td><td>460 × 880 · 14 · 8</td><td>panel padding 14, offset 8</td></tr>
+<tr><td class="mono">row.h / radius / gap</td><td>30 · 6 · 8</td><td>spacing 8, radius 6</td></tr>
+<tr><td class="mono">session.header.h</td><td>26</td><td>plugin</td></tr>
+<tr><td class="mono">card.radius / pad</td><td>9 · 10 12</td><td>radius 9, spacing 12</td></tr>
+<tr><td class="mono">control.h</td><td>28 · 32 · 38</td><td>32 / 38 given; 28 in rows</td></tr>
+<tr><td class="mono">sheet.w</td><td>720</td><td>layer, under bar + 8</td></tr>
+<tr><td class="mono">motion.state · width · slide</td><td>200 · 200 · 200 ms</td><td>motion 200</td></tr>
+<tr><td class="mono">spinner.frame</td><td>150 ms × 4</td><td>panel/bar, only while working</td></tr>
+<tr><td class="mono">timer.age</td><td>60 s</td><td>only while something waits</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="k">Colours · dark (Material-Dark) and light pairs · contrast against the surface it sits on</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:20%">Token</th><th scope="col" style="width:18%">Dark</th><th scope="col" style="width:14%">Source</th><th scope="col" style="width:16%">Light pair</th><th scope="col" style="width:32%">Used for · contrast</th></tr></thead>
+<tbody>
+<tr><td class="mono">waiting.fg</td><td><span class="sw" style="background:#FF9800"></span><span class="mono">#FF9800</span></td><td>primary</td><td><span class="sw" style="background:#A65400"></span><span class="mono">#A65400</span> hex</td><td>Diamond, tag, age, outlines · 7.5:1 on surface; light 5.2:1</td></tr>
+<tr><td class="mono">waiting.solid</td><td><span class="sw" style="background:#FF9800"></span><span class="mono">#FF9800</span> + <span class="mono">#212121</span></td><td>primary + surface</td><td>same</td><td>15 m + chip, primary buttons · 7.5:1</td></tr>
+<tr><td class="mono">waiting.tint</td><td><span class="sw" style="background:#49361B"></span><span class="mono">#49361B</span></td><td>hex (primary 18 % on surface, flattened)</td><td><span class="sw" style="background:#FFE0B2"></span><span class="mono">#FFE0B2</span> hex</td><td>5–14 m chip fill, opaque · fg on it 5.3:1</td></tr>
+<tr><td class="mono">waiting.card</td><td><span class="sw" style="background:#2A2419"></span><span class="mono">#2A2419</span></td><td>hex</td><td><span class="sw" style="background:#FFF3E0"></span><span class="mono">#FFF3E0</span> hex</td><td>Needs-you cards · text <span class="mono">#EEFFFF</span> 14:1</td></tr>
+<tr><td class="mono">working</td><td><span class="sw" style="background:#82AAFF"></span><span class="mono">#82AAFF</span></td><td>secondary</td><td><span class="sw" style="background:#2F5FD0"></span><span class="mono">#2F5FD0</span> hex</td><td>Arc spinner, counts, focus ring · 7.0:1; light 5.5:1</td></tr>
+<tr><td class="mono">unseen</td><td><span class="sw" style="background:#80CBC4"></span><span class="mono">#80CBC4</span></td><td>tertiary</td><td><span class="sw" style="background:#00796B"></span><span class="mono">#00796B</span> hex</td><td>Filled dot, unseen ages · 8.6:1; light 5.1:1</td></tr>
+<tr><td class="mono">failed</td><td><span class="sw" style="background:#FF5370"></span><span class="mono">#FF5370</span></td><td>error</td><td><span class="sw" style="background:#C62845"></span><span class="mono">#C62845</span> hex</td><td>✕, exit codes, Stop button · 5.2:1; light 5.3:1</td></tr>
+<tr><td class="mono">failed.bg</td><td><span class="sw" style="background:#2B1E21"></span><span class="mono">#2B1E21</span></td><td>hex</td><td><span class="sw" style="background:#FDE7EA"></span><span class="mono">#FDE7EA</span> hex</td><td>In-row stop / close question</td></tr>
+<tr><td class="mono">quiet</td><td><span class="sw" style="background:#8C8B8B"></span><span class="mono">#8C8B8B</span></td><td>on_surface_variant</td><td><span class="sw" style="background:#5E6E77"></span><span class="mono">#5E6E77</span> hex</td><td>Mark at rest, idle ring, meta text · 4.8:1; light 5.1:1</td></tr>
+<tr><td class="mono">text</td><td><span class="sw" style="background:#B0BEC5"></span><span class="mono">#B0BEC5</span></td><td>on_surface</td><td><span class="sw" style="background:#455A64"></span><span class="mono">#455A64</span> hex</td><td>Tags, session names · 8.4:1</td></tr>
+<tr><td class="mono">text.strong</td><td><span class="sw" style="background:#EEFFFF"></span><span class="mono">#EEFFFF</span></td><td>hex (terminal text)</td><td><span class="sw" style="background:#263238"></span><span class="mono">#263238</span> hex</td><td>Titles, questions · 15:1</td></tr>
+<tr><td class="mono">panel.bg</td><td><span class="sw" style="background:#212121"></span><span class="mono">#212121</span></td><td>surface</td><td><span class="sw" style="background:#FAFAFA"></span><span class="mono">#FAFAFA</span></td><td>Panel, sheet, chip at 0–4 m</td></tr>
+<tr><td class="mono">row.active</td><td><span class="sw" style="background:#2A2A2A"></span><span class="mono">#2A2A2A</span></td><td>hex</td><td><span class="sw" style="background:#ECEFF1"></span><span class="mono">#ECEFF1</span></td><td>Hover, selection, inline fields</td></tr>
+<tr><td class="mono">line</td><td><span class="sw" style="background:#474747"></span><span class="mono">#474747</span></td><td>outline</td><td><span class="sw" style="background:#CFD8DC"></span><span class="mono">#CFD8DC</span></td><td>Borders, dividers</td></tr>
+<tr><td class="mono">capsule.ink</td><td><span class="sw" style="background:rgba(33,33,33,.88)"></span><span class="mono">surface @ 88 %</span></td><td>role + alpha</td><td><span class="mono">surface @ 88 %</span></td><td>Inner fill while counts show (bright wallpaper fix)</td></tr>
+<tr><td class="mono">lines.ok · running</td><td><span class="sw" style="background:#C3E88D"></span><span class="mono">#C3E88D</span> · <span class="sw" style="background:#FFCB6B"></span><span class="mono">#FFCB6B</span></td><td>hex (terminal)</td><td><span class="mono">#3E7B12</span> · <span class="mono">#8A5A00</span></td><td>ANSI colours in “last lines” only</td></tr>
+</tbody>
+</table>
+<div style="font-size:13px;line-height:1.5;max-width:1100px">Under a light palette the plugin reads roles, so <span class="mono">primary</span>, <span class="mono">surface</span> and friends follow the theme; only the hex tokens need the pairs above. The rule that changes: accent text darkens, accent fills stay bright with dark text. Contrast ratios are computed with WCAG 2 relative luminance against <span class="mono">#212121</span> (dark) or <span class="mono">#FAFAFA</span> (light).</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

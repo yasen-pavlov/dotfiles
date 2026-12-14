@@ -1,0 +1,13 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-14T01:40:00Z"},"title":"Tern in the Noctalia bar","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1440,"title":"1 · Three directions"},
+"Bar.dc.html":{"x":1520,"y":0,"w":1440,"h":2040,"title":"2 · Bar states at real size"},
+"Panel.dc.html":{"x":3040,"y":0,"w":1440,"h":1360,"title":"3 · Panel, typical moment"},
+"PanelStates.dc.html":{"x":0,"y":2160,"w":1600,"h":1720,"title":"4 · Panel, other states"},
+"Interaction.dc.html":{"x":1680,"y":2160,"w":1600,"h":1720,"title":"5 · Interaction and keys"},
+"Launcher.dc.html":{"x":3360,"y":2160,"w":1600,"h":1240,"title":"6 · Launcher /t"},
+"Reply.dc.html":{"x":0,"y":4000,"w":1600,"h":1500,"title":"7 · Triage sheet and reply layer"},
+"Tokens.dc.html":{"x":1680,"y":4000,"w":1600,"h":1720,"title":"8 · Tokens and mark"},
+"Engineering.dc.html":{"x":3360,"y":4000,"w":1600,"h":1720,"title":"9 · Engineering notes"}
+},"order":["Main.dc.html","Bar.dc.html","Panel.dc.html","PanelStates.dc.html","Interaction.dc.html","Launcher.dc.html","Reply.dc.html","Tokens.dc.html","Engineering.dc.html"],"notes":{
+"t1":{"x":0,"y":-320,"text":"Tern in the Noctalia bar — design round 1","kind":"title1","maxW":4960}
+},"designSystems":[]}
