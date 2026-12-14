@@ -195,7 +195,7 @@ local function render()
 
   local body
   if waiting then
-    body = row.lastMessage or ""
+    body = present.oneLine(row.lastMessage)
   elseif row.class == "agent" and row.state ~= "exited" then
     body = tr("sheet.finished")
   else

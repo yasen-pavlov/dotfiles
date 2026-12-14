@@ -4,6 +4,21 @@
 
 local M = {}
 
+-- Text as one line, the way the panel and sheet draw an agent's question and estimate its
+-- height: every run of whitespace (ASCII space, tab, CR, LF, VT, FF, and U+00A0, U+2028,
+-- U+2029) becomes one space, both ends trimmed; "" for anything not a string.
+function M.oneLine(text)
+  if type(text) ~= "string" then
+    return ""
+  end
+  local s = string.gsub(text, "\194\160", " ")
+  s = string.gsub(s, "\226\128[\168\169]", " ")
+  s = string.gsub(s, "%s+", " ")
+  s = string.gsub(s, "^ ", "")
+  s = string.gsub(s, " $", "")
+  return s
+end
+
 local function isPrivateUse(cp)
   return (cp >= 0xE000 and cp <= 0xF8FF) or (cp >= 0xF0000 and cp <= 0x10FFFD)
 end

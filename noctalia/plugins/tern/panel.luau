@@ -1,7 +1,8 @@
 --!nonstrict
 -- [[panel]] panel (boards 3, 4, 5): the "Needs you" band on top (one card per waiting agent,
 -- longest first, with its question), then the sessions in Tern's order with a row for every
--- agent or shell that says something. Idle agents already seen fold into "N quiet".
+-- agent or shell that says something. Folding follows what fits (lib/panelmodel.luau levels):
+-- everything shown, else idle agents already seen folded into "N quiet", else crowded.
 --
 -- Keys (board 5, without the reply key): ↑↓ / k j move · Tab / Shift+Tab next / previous
 -- item that needs you · ↵ jump and close · Space fold or unfold · l last lines (l again folds
@@ -31,16 +32,16 @@ local present = require("./lib/present.luau")
 local commands = require("./lib/commands.luau")
 local theme = require("./lib/theme.luau")
 local assets = require("./lib/assets.luau")
-local paths = require("./lib/paths.luau")
 local buttons = require("./lib/buttons.luau")
 
 local tr = noctalia.tr
 local px = theme.px
 local fs = theme.fontSize
 local S = theme.size
+local P = theme.panel
 
--- Final pixels (board 3). Noctalia's panel adds its own 16 px padding around the content.
-local CONTENT_W = 465
+-- Final pixels (board 3), shared with lib/panelmodel.luau through theme.panel.
+local CONTENT_W = P.contentW
 local SPIN_MS = 150
 local FADE_MS = 200
 local ASK_MS = 5000
@@ -53,8 +54,11 @@ local openGen = 0 -- grows with every open; a late result of an earlier open cha
 
 local mode = "list" -- "list" | "form"
 local selected = nil -- item key: "card:<pane>", "row:<pane>", "session:<id>", "merged:<i>"
-local unfolded = {} -- session id -> quiet agents shown
+-- session id -> "shown" | "folded": the user's choice for its quiet agents; without one they
+-- follow the level (shown in "open", folded otherwise).
+local folds = {}
 local expanded = {} -- session id -> crowded session expanded
+local built = nil -- the panel model of the last render
 local filter = nil -- nil: no filter field; "" or text: shown
 local filterKey = 0
 -- The filter field has the keyboard: from `/` (or the first character typed into it) until the
@@ -83,11 +87,6 @@ local render -- forward
 
 local function c()
   return theme.colors()
-end
-
--- On-screen width (final pixels) of text at a text size (Noctalia units).
-local function approxWidth(text, size)
-  return utf8.len(text or "") * size * theme.SCALE * 0.58
 end
 
 local function glyphLabel(glyph, size, color)
@@ -602,8 +601,8 @@ local function agentRow(row, col, isSel)
     }))
   else
     table.insert(middle, glyphOrMark(name, S.glyphRow, col.text))
-    local tagW = math.min(TAG_MAX_W, approxWidth(name.tag, 11)) + 4
-    table.insert(middle, ui.label({ text = name.tag, fontSize = fs(11), fontWeight = "bold", color = col.text, maxLines = 1, maxWidth = px(TAG_MAX_W) }))
+    local tagW = math.min(TAG_MAX_W, theme.textWidth(name.tag, S.tag)) + 4
+    table.insert(middle, ui.label({ text = name.tag, fontSize = fs(S.tag), fontWeight = "bold", color = col.text, maxLines = 1, maxWidth = px(TAG_MAX_W) }))
     table.insert(middle, ui.label({
       text = name.title, fontSize = fs(13), color = col.strong, maxLines = 1,
       maxWidth = px(math.max(60, CONTENT_W - fixed - 17 - tagW - 24 - 120)),
@@ -675,21 +674,21 @@ local function card(row, col, isSel, compact)
   local name = present.parseTitle(row.title, row.sessionName)
   local head = {
     glyphOrMark(name, S.glyphCard, col.waitingFg),
-    ui.label({ text = name.tag, fontSize = fs(11), fontWeight = "bold", color = col.waitingFg, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
+    ui.label({ text = name.tag, fontSize = fs(S.tag), fontWeight = "bold", color = col.waitingFg, maxLines = 1, maxWidth = px(TAG_MAX_W) }),
     ui.label({
       text = name.title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxLines = 1,
-      maxWidth = px(math.max(60, CONTENT_W - 24 - 19 - math.min(TAG_MAX_W, approxWidth(name.tag, 11)) - 84)), flexGrow = 1,
+      maxWidth = px(math.max(60, CONTENT_W - 24 - 19 - math.min(TAG_MAX_W, theme.textWidth(name.tag, S.tag)) - 84)), flexGrow = 1,
     }),
   }
   local chip = ageChip(row, col)
   if chip ~= nil then
     table.insert(head, chip)
   end
-  local children = { ui.row({ gap = px(6), align = "center" }, head) }
+  local children = { ui.row({ height = px(P.cardHeadH), gap = px(6), align = "center" }, head) }
   if row.lastMessage ~= nil then
     table.insert(children, ui.label({
-      text = row.lastMessage, fontSize = fs(S.question), color = col.strong, maxLines = compact and 1 or 3,
-      maxWidth = px(CONTENT_W - 24),
+      text = present.oneLine(row.lastMessage), fontSize = fs(S.question), color = col.strong, maxLines = compact and 1 or S.questionLines,
+      maxWidth = px(panelmodel.QUESTION_W),
     }))
   end
   if not compact then
@@ -702,7 +701,7 @@ local function card(row, col, isSel, compact)
   end
   return ui.column({
     key = "card-" .. row.pane,
-    gap = px(6),
+    gap = px(P.cardGap),
     paddingV = px(S.cardPadV),
     paddingH = px(S.cardPadH),
     radius = px(S.cardRadius),
@@ -713,6 +712,10 @@ local function card(row, col, isSel, compact)
       jump(row.pane)
     end,
   }, children)
+end
+
+local function toggleGroup(g, crowded)
+  panelmodel.toggle(g, crowded, folds, expanded)
 end
 
 local function sessionHeader(g, col, isSel, crowded)
@@ -736,7 +739,11 @@ local function sessionHeader(g, col, isSel, crowded)
       table.insert(right, ui.label({ text = tostring(g.counts.failed), fontSize = fs(12), fontWeight = "semibold", color = col.failed }))
     end
   end
-  if #g.quiet > 0 or (crowded and g.collapsed) then
+  -- "N quiet ›" while they are folded, "N quiet ⌄" while shown by the user's choice; nothing
+  -- while shown because everything fits.
+  local folded = #g.quiet > 0 and not g.showQuiet
+  local chosen = #g.quiet > 0 and g.showQuiet and g.choice == "shown"
+  if folded or chosen or (crowded and g.collapsed) then
     local open = g.showQuiet or (crowded and not g.collapsed)
     local text = #g.quiet > 0 and tr("panel.quiet", { n = #g.quiet }) or ""
     table.insert(right, ui.button({
@@ -745,10 +752,7 @@ local function sessionHeader(g, col, isSel, crowded)
       height = px(22),
       fontSize = fs(11),
       onClick = function()
-        if crowded then
-          expanded[g.id] = not expanded[g.id] or nil
-        end
-        unfolded[g.id] = not unfolded[g.id] or nil
+        toggleGroup(g, crowded)
         render()
       end,
       onRightClick = not g.parked and function()
@@ -772,10 +776,7 @@ local function sessionHeader(g, col, isSel, crowded)
     border = isSel and col.working or nil,
     borderWidth = isSel and px(1.5) or nil,
     onClick = function()
-      unfolded[g.id] = not unfolded[g.id] or nil
-      if crowded then
-        expanded[g.id] = not expanded[g.id] or nil
-      end
+      toggleGroup(g, crowded)
       render()
     end,
   }, children)
@@ -798,7 +799,7 @@ local function mergedLine(e, index, col, isSel)
     borderWidth = isSel and px(1.5) or nil,
     onClick = function()
       for _, g in ipairs(e.groups) do
-        unfolded[g.id] = true
+        folds[g.id] = "shown"
       end
       render()
     end,
@@ -861,7 +862,7 @@ local function header(col, pm)
       end,
     }))
   end
-  return ui.row({ key = "header", height = px(32), gap = px(8), align = "center" }, children)
+  return ui.row({ key = "header", height = px(P.headerH), gap = px(8), align = "center" }, children)
 end
 
 -- The keys that do something in this status (the list is drawn only live and degraded).
@@ -883,27 +884,28 @@ local function footer(col)
   for _, key in ipairs(keys) do
     table.insert(hints, ui.label({ text = tr("panel.footer_" .. key), fontSize = fs(11), color = col.quiet }))
   end
-  return ui.row({ key = "footer", gap = px(10), align = "center" }, hints)
+  return ui.row({ key = "footer", height = px(P.footerH), gap = px(10), align = "center" }, hints)
 end
 
 local function centered(col, children)
   return ui.column({ key = "center", flexGrow = 1, align = "center", justify = "center", gap = px(12) }, children)
 end
 
-local function noteCard(col, glyph, title, body, extra)
+-- note: lib/panelmodel.luau note(status), which also estimates its height.
+local function noteCard(col, note)
   local children = {
     ui.row({ gap = px(8), align = "center" }, {
-      ui.glyph({ name = glyph, size = px(14), color = col.text }),
-      ui.label({ text = title, fontSize = fs(13), fontWeight = "semibold", color = col.strong, maxWidth = px(CONTENT_W - 50) }),
+      ui.glyph({ name = note.glyph, size = px(14), color = col.text }),
+      ui.label({ text = note.title, fontSize = fs(S.noteTitle), fontWeight = "semibold", color = col.strong, maxWidth = px(CONTENT_W - P.noteTitleInset) }),
     }),
   }
-  if body ~= nil then
-    table.insert(children, ui.label({ text = body, fontSize = fs(12), color = col.text, maxWidth = px(CONTENT_W - 24) }))
+  if note.body ~= nil then
+    table.insert(children, ui.label({ text = note.body, fontSize = fs(S.noteBody), color = col.text, maxWidth = px(CONTENT_W - 2 * P.notePad) }))
   end
-  if extra ~= nil then
-    table.insert(children, extra)
+  if note.mono ~= nil then
+    table.insert(children, ui.label({ text = note.mono, fontSize = fs(S.noteMono), fontFamily = theme.mono(), color = col.strong, maxWidth = px(CONTENT_W - 2 * P.notePad) }))
   end
-  return ui.column({ key = "note", padding = px(12), gap = px(6), radius = px(S.cardRadius), fill = col.rowActive }, children)
+  return ui.column({ key = "note", padding = px(P.notePad), gap = px(P.noteGap), radius = px(S.cardRadius), fill = col.rowActive }, children)
 end
 
 -- ── the list ─────────────────────────────────────────────────────────────────────────
@@ -965,21 +967,16 @@ local function listView(col, pm)
       end,
     }))
   end
-  if shown.status == "no_bridge" then
-    -- The exact command when the bridge is where the dotfiles put it, else the generic sentence.
-    local fix = paths.bridgeLinkCommand()
-    table.insert(children, noteCard(col, "plug-connected-x", tr("panel.no_bridge_title"),
-      fix and tr("panel.no_bridge_body") or paths.bridgeLinkHint(),
-      fix and ui.label({ text = fix, fontSize = fs(11), fontFamily = theme.mono(), color = col.strong, maxWidth = px(CONTENT_W - 24) }) or nil))
-  elseif shown.status == "no_window" then
-    table.insert(children, noteCard(col, "app-window", tr("panel.closed_note"), nil, nil))
+  local note = panelmodel.note(shown.status)
+  if note ~= nil then
+    table.insert(children, noteCard(col, note))
   end
 
   if pm.allQuiet then
-    table.insert(children, ui.label({ text = present.plural("panel.all_quiet", pm.agents, { n = pm.agents }), fontSize = fs(13), color = col.text }))
+    table.insert(children, ui.label({ text = present.plural("panel.all_quiet", pm.agents, { n = pm.agents }), fontSize = fs(S.allQuiet), color = col.text }))
   end
   if #pm.band > 0 then
-    table.insert(children, ui.row({ key = "band", gap = px(6), align = "center", paddingV = px(2) }, {
+    table.insert(children, ui.row({ key = "band", height = px(P.bandH), gap = px(6), align = "center" }, {
       assets.image("diamond", 9, col.waitingFg),
       ui.label({ text = tr("panel.needs_you", { n = #pm.band }), fontSize = fs(11), fontWeight = "bold", color = col.waitingFg }),
     }))
@@ -1022,7 +1019,7 @@ local function listView(col, pm)
   return ui.scroll({
     key = "list",
     flexGrow = 1,
-    gap = px(4),
+    gap = px(P.listGap),
     revealKey = selected and (string.gsub(selected, ":", "-")) or nil,
   }, children)
 end
@@ -1102,9 +1099,18 @@ end
 
 -- What the panel shows, as state "panel.view" (the dev dump and the key tests read it).
 function publishView()
-  local open = {}
-  for id in pairs(unfolded) do
-    table.insert(open, id)
+  -- Per listed session with quiet agents: shown or folded now; and the user's own choices.
+  local quietShown, quietFolded = {}, {}
+  for _, e in ipairs(built and built.entries or {}) do
+    for _, g in ipairs(e.kind == "merged" and e.groups or { e.group }) do
+      if #g.quiet > 0 then
+        table.insert(g.showQuiet and e.kind == "session" and quietShown or quietFolded, g.id)
+      end
+    end
+  end
+  local chosenShown, chosenFolded = {}, {}
+  for id, choice in pairs(folds) do
+    table.insert(choice == "shown" and chosenShown or chosenFolded, id)
   end
   local target, gone = nil, false
   if mode == "form" then
@@ -1120,7 +1126,10 @@ function publishView()
     ask = ask and { pane = ask.pane, kind = ask.kind, sent = ask.sent, ready = ask.ready, key = ask.key } or nil,
     lines = lines and { pane = lines.pane, count = lines.lines and #lines.lines or nil, error = lines.error } or nil,
     filter = filter,
-    unfolded = open,
+    level = built and built.level or nil,
+    quietShown = quietShown,
+    quietFolded = quietFolded,
+    folds = { shown = chosenShown, folded = chosenFolded },
     items = #items,
     first = items[1] and items[1].key or nil,
     hoverPane = hoverPane,
@@ -1183,8 +1192,9 @@ function render()
   local status = shown.status
   local pm = nil
   if status == "live" or status == "no_window" or status == "no_bridge" then
-    pm = panelmodel.build(shown, { filter = filter, unfolded = unfolded, expanded = expanded })
+    pm = panelmodel.build(shown, { filter = filter, folds = folds, expanded = expanded })
   end
+  built = pm
   table.insert(children, header(col, pm))
 
   if status ~= "live" or mode == "form" then
@@ -1238,7 +1248,7 @@ function render()
     table.insert(children, ui.separator({ color = col.line }))
     table.insert(children, footer(col))
   end
-  panel.render(ui.column({ flexGrow = 1, gap = px(10) }, children))
+  panel.render(ui.column({ flexGrow = 1, gap = px(P.gap) }, children))
   updateTick()
   publishView()
 end
@@ -1309,11 +1319,10 @@ local function toggleFold()
   end
   if it.kind == "merged" then
     for _, g2 in ipairs(it.entry.groups) do
-      unfolded[g2.id] = true
+      folds[g2.id] = "shown"
     end
   elseif g ~= nil then
-    unfolded[g.id] = not unfolded[g.id] or nil
-    expanded[g.id] = not expanded[g.id] or nil
+    toggleGroup(g, built ~= nil and built.crowded)
   end
   render()
 end

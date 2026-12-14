@@ -40,7 +40,7 @@ To undo: remove `muty/tern:bar` from the bar, disable the plugin, and
 | Entry | What | How to open |
 | --- | --- | --- |
 | `bar` (widget) | The capsule. Names the agent that has waited longest in a chip (diamond, its glyph, tag, age) that gets louder with the wait: outline under 5 min, tinted 5–14 min, solid from 15 min. Other waiters are `+N`; working agents an arc and a count; unseen items a dot and a count (a red × when one of them failed); a disconnected remote host a slashed ring and its name | Add `muty/tern:bar` to a bar section |
-| `panel` (panel) | "Needs you" cards on top, longest first, with the question; then the sessions in Tern's order. Idle agents you've seen fold into "N quiet" | Left click on the capsule |
+| `panel` (panel) | "Needs you" cards on top, longest first, with the question; then the sessions in Tern's order. It folds only when the list doesn't fit: first idle agents you've seen go into their session's "N quiet" (the list may then scroll a little, up to a quarter of its height), and only if it is longer still do sessions shrink to counts and quiet ones share a line. A session you fold or unfold yourself stays that way | Left click on the capsule |
 | `sheet` (panel) | The triage sheet: one waiter at a time with the whole question, then the unseen items | `noctalia msg panel-toggle muty/tern:sheet` (bind it to Super+U) |
 | `menu` (panel) | The capsule's right-click menu | Right click on the capsule |
 | `t` (launcher) | `/t`: whoever waits, unseen items and sessions; a name jumps; a prompt starts an agent (`/t atlas: bump the zstd level`, `/t @kite …`) | Type `/t` in the launcher |
@@ -64,7 +64,7 @@ The tooltip lists Waiting, Working, Unseen and Hosts. It never shows a message.
 | ↑ ↓ or k j | Move (the panel opens on the longest waiter) |
 | Tab / Shift+Tab | Next / previous item that needs you: waiting, then unseen |
 | Enter | Jump to the selected pane; the panel closes |
-| Space | Fold or unfold the selected session |
+| Space | Fold the selected session's idle agents if they show, show them if they are folded |
 | l | Last lines of the pane, fetched once, shown under the row (`l` again folds them, Shift+L reads them again) |
 | x | Interrupt the agent's turn (asks in the row; `x` again confirms, Enter cancels) |
 | Shift+X | Stop the agent / close the shell (asks in the row; Shift+X again confirms) |
@@ -144,7 +144,7 @@ The service entry `link` is the only part that reads files or runs programs. It 
 | --- | --- |
 | `model.luau` | The state shape; `rows`, `degradedRows`, `counts`, `longestWaiting`, lookups, `launcherItems`, `sessions`, `age`, `tildePath` |
 | `barmodel.luau` | `derive(link, now, cursor)` (what the capsule shows), `signature`, `tooltip`, `waiters` |
-| `panelmodel.luau` | `build(link, opts)` (band, sessions, quiet folding, crowded mode, filter), `sessionFolder` |
+| `panelmodel.luau` | `build(link, opts)` (band, sessions, filter, the fold level and your folds), `level` (open, quiet or crowded: the first that fits the panel, estimated from the sizes in `theme.luau`), `note`, `sessionFolder` |
 | `present.luau` | `parseTitle`, `shortModel`, `loudness`, `failed`, `shape`, `shapeChar`, `parts`, `plural`, `statusInfo` (each status's message and action) |
 | `launch.luau` | The `/t` query: `target`, `candidates`, `isPrompt`, `sessionFacts` |
 | `commands.luau` | `sync`, `focus`, `switch`, `start`, `interrupt`, `stop`, `close`, `tail` (each with an optional `onDone(outcome)`), `send`, `poll`, `raise`, `canStartTern`, `startTern` |
@@ -181,6 +181,7 @@ never your own.
 | `bash dev/scenario.sh NAME` then `bash dev/shoot.sh NAME` | Put the test instance into a state and capture it into `/tmp/tern-noc-dev/shots/NAME.png` (names in `scenario.sh`) |
 | `bash dev/down.sh` | Stop every test process, remove the directory, print the real side's state |
 | `lua5.4 dev/bridge-fixture.lua <window.luau>` | The bridge's publish path in memory with a fake `tern` API (size limit, trimming, dedupe, writer restarts); no harness needed. Check 21 runs it |
+| `lua5.4 dev/panel-fixture.lua <plugin dir>` | The panel's fold levels in memory on `dev/fixture.py`'s lists; no harness needed. Check 22 runs it |
 | `dev/t …` | The `tern` CLI against the test instance only (`dev/t` alone opens a test window) |
 | `. dev/env.sh; nmsg …`, `hc …` | `noctalia msg` and `hyprctl` against the test instances only |
 

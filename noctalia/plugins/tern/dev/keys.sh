@@ -165,12 +165,21 @@ K -k Tab
 is view selected "\"row:$UN\"" && pass "panel Tab (then unseen)" || fail "panel Tab unseen" "$(view selected)"
 K -M shift -k Tab -m shift
 is view selected "\"card:$W2\"" && pass "panel Shift+Tab" || fail "panel Shift+Tab" "$(view selected)"
-# Space on a row folds/unfolds its session's quiet agents.
+# Space on a row folds or shows its session's quiet agent (QU). Everything fits here (level
+# open), so it starts shown: one Space folds it (the user's choice), a second shows it again.
+# listed_in <field> <session>: the session is listed under .panelView.<field>.
+listed_in() { [ "$(D --argjson s "$2" ".panelView.$1|any(.[]?; . == \$s)")" = true ]; }
 K -k Tab
+lvl=$(view level)
+listed_in quietShown "$KEYS" && before=shown || before=folded
 K -k space
-D '.panelView.unfolded' | grep -q "$KEYS" && pass "panel Space unfolds" || fail "panel Space" "$(view unfolded)"
+listed_in quietFolded "$KEYS" && listed_in folds.folded "$KEYS" && after1=folded || after1=shown
 K -k space
-[ "$(D '.panelView.unfolded|length')" = 0 ] && pass "panel Space folds" || fail "panel Space fold" "$(view unfolded)"
+listed_in quietShown "$KEYS" && listed_in folds.shown "$KEYS" && after2=shown || after2=folded
+[ "$lvl" = '"open"' ] && [ "$before" = shown ] && [ "$after1" = folded ] \
+	&& pass "panel Space folds a shown session (level open)" \
+	|| fail "panel Space fold" "level $lvl, before $before, after one Space $after1"
+[ "$after2" = shown ] && pass "panel Space shows it again" || fail "panel Space again" "after two Spaces $after2"
 # l on the running shell.
 for _ in 1 2 3 4 5 6 7 8; do
 	is view selected "\"row:$SH\"" && break
@@ -244,7 +253,7 @@ hide
 nmsg panel-open "$NOC_ID:panel" >/dev/null
 wait_until 3 is view open true
 sleep 0.5
-fold0=$(D -c '.panelView.unfolded')
+fold0=$(D -c '.panelView|{folds,level}')
 settle
 n0=$(sent "$ANY")
 K -k slash
@@ -254,8 +263,8 @@ selx=$(D -r '.panelView.selected')
 K jkln
 K ьйклн
 sleep 1
-got=$(D -c '.panelView|{filter,ask,lines,mode,unfolded}')
-want=$(jq -cn --argjson u "$fold0" '{filter:"xjklnьйклн",ask:null,lines:null,mode:"list",unfolded:$u}')
+got=$(D -c '.panelView|{filter,ask,lines,mode,folds,level}')
+want=$(jq -cn --argjson u "$fold0" '{filter:"xjklnьйклн",ask:null,lines:null,mode:"list",folds:$u.folds,level:$u.level}')
 sel=$(D -r '.panelView.selected')
 first=$(D -r '.panelView.first')
 { [ "$sel" = "$first" ] || { [ "$first" = null ] && [ "$sel" = "$selx" ]; }; } && [ "$got" = "$want" ] && [ "$(sent "$ANY")" = "$n0" ] \
@@ -327,7 +336,8 @@ K -k Return
 wait_until 5 focused_is "$W1" && wait_until 3 raised && pass "panel Enter jumps and raises" \
 	|| fail "panel Enter" "focused $(S .focused) want $W1, active $(hc -j activewindow | jq .pid)"
 
-# ── Space on a parked row folds the Parked group ──────────────────────────────────────
+# ── Space on the Parked group (level open: its agent starts shown) ─────────────────────
+# Header Space folds it, header Space shows it again, Space on the parked row folds it.
 close_panels
 nmsg panel-open "$NOC_ID:panel" >/dev/null
 wait_until 3 is view open true
@@ -335,15 +345,18 @@ for _ in $(seq 1 20); do
 	is view selected '"session:parked"' && break
 	K -k Down
 done
+listed_in quietShown '"parked"' && p0=shown || p0=folded
 K -k space
-opened=$(D -c '.panelView.unfolded|index("parked") != null')
+listed_in quietFolded '"parked"' && p1=folded || p1=shown
+K -k space
+listed_in quietShown '"parked"' && p2=shown || p2=folded
 K -k Down
 onrow=$(view selected)
 K -k space
-closed=$(D -c '.panelView.unfolded|index("parked") == null')
-[ "$opened" = true ] && [ "$onrow" = "\"row:$PK\"" ] && [ "$closed" = true ] \
-	&& pass "panel Space on a parked row folds the Parked group" \
-	|| fail "panel Space parked" "unfolded after header Space: $opened, then on $onrow (want row:$PK), folded after row Space: $closed"
+listed_in quietFolded '"parked"' && p3=folded || p3=shown
+[ "$p0" = shown ] && [ "$p1" = folded ] && [ "$p2" = shown ] && [ "$onrow" = "\"row:$PK\"" ] && [ "$p3" = folded ] \
+	&& pass "panel Space on the Parked header folds and shows it, on its row folds it" \
+	|| fail "panel Space parked" "start $p0, header Space $p1, again $p2, then on $onrow (want row:$PK), row Space $p3"
 close_panels
 
 # ── pointer over a row: the row's hover arrives (it shows the row's action buttons) ───────
@@ -514,6 +527,30 @@ else
 		|| fail "chip menu Interrupt confirm" "armed $armed, state $(state_of "$W1")"
 	close_panels
 fi
+
+# ── Space where idle agents start folded (level quiet) ────────────────────────────────
+# The fixture edge-quiet (one row more than fits whole) replaces the test window's list: Space
+# on the drift session shows its quiet agents, a second Space folds them again; the level stays.
+close_panels
+bash "$DEV/scenario.sh" panel-edge-quiet >/dev/null 2>&1
+DR=$(S '.sessions[]|select(.name=="drift")|.id')
+nmsg panel-open "$NOC_ID:panel" >/dev/null
+wait_until 3 is view open true
+for _ in $(seq 1 12); do
+	is view selected "\"session:$DR\"" && break
+	K -k Down
+done
+lvl0=$(view level)
+listed_in quietFolded "$DR" && q0=folded || q0=shown
+K -k space
+listed_in quietShown "$DR" && q1=shown || q1=folded
+lvl1=$(view level)
+K -k space
+listed_in quietFolded "$DR" && q2=folded || q2=shown
+[ "$lvl0" = '"quiet"' ] && [ "$q0" = folded ] && [ "$q1" = shown ] && [ "$lvl1" = '"quiet"' ] && [ "$q2" = folded ] \
+	&& pass "panel Space shows a folded session and folds it again (level quiet)" \
+	|| fail "panel Space level quiet" "level $lvl0→$lvl1, drift ${DR:-?} start $q0, Space $q1, again $q2"
+close_panels
 
 # ── Noctalia log: no warning or error from this plugin, its UI tree or its colour roles ──
 problems=$(noc_log_problems)

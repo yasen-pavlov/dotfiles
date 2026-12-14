@@ -903,6 +903,15 @@ else
 	fail 21 snapshot-size-limit "$errs"
 fi
 
+# ── 22 ── the panel's fold levels in memory (dev/panel-fixture.lua: lib/panelmodel.luau on
+# dev/fixture.py's lists): everything shown while it fits, idle agents folded one row later,
+# crowded past that; the level ignores the filter and the user's folds, which stick.
+if out=$(lua5.4 "$DEV/panel-fixture.lua" "$(dirname "$DEV")" 2>&1); then
+	pass 22 panel-fold-levels
+else
+	fail 22 panel-fold-levels "$(grep -v -e '^PASS' -e '^INFO' <<< "$out" | tr '\n' ';')"
+fi
+
 # ── Noctalia log: no warning or error from this plugin, its UI tree or its colour roles
 problems=$(noc_log_problems)
 if [ -z "$problems" ]; then

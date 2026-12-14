@@ -5,7 +5,7 @@ Fake agents cannot give a model, a last message or a second host, so the states 
 are fed to the service as a snapshot file owned by a live holder process of the harness.
 
 usage: fixture.py NAME PID PID_START > $SNAPDIR/<PID>.main.<PID_START>-1.json
-NAME: typical | crowded | quiet | empty | working | waiting | unseen | hostoff
+NAME: typical | crowded | quiet | empty | working | waiting | unseen | hostoff | reallike | edge-open | edge-quiet
 """
 import json
 import sys
@@ -208,8 +208,47 @@ def hostoff(s):
     s.session("field", host=kite)
 
 
+def reallike(s):
+    """Like the user's own panel: 16 rows in 12 groups (one Parked), 2 working, 1 unseen shell,
+    the rest idle and seen, nobody waiting."""
+    plan = [("dotfiles", ["idle", "idle"]), ("nexus", ["working", "idle"]), ("choregos", ["idle", "idle"]),
+            ("aether", ["working"]), ("odium", ["shell", "idle"]), ("finance", ["idle"]), ("notes", ["idle"]),
+            ("simrig", ["idle"]), ("tern", ["idle"]), ("manifold", ["idle"]), ("u9k", ["idle"])]
+    n = 0
+    last = None
+    for name, kinds in plan:
+        last = s.session(name, current=name == "dotfiles")
+        for kind in kinds:
+            n += 1
+            if kind == "shell":
+                s.shell(last, "docker compose pull", last_status=0, alert=True, cwd="/home/muty/odium")
+            else:
+                s.agent(last, "leaf", f"A{n}", f"Task {n}", kind, 3600 + n, "Opus 5.5")
+    s.agent(last, "leaf", "SPIKE", "Try the arena allocator", "idle", 8 * 3600, "Opus 5.5", parked=True)
+
+
+# The largest `drift` session that still fits the panel without folding (level "open"):
+# edge-open has EDGE_OPEN idle agents in it, edge-quiet one more. dev/panel-fixture.lua builds the
+# same lists from lib/panelmodel.luau and fails when this number no longer is the boundary. The
+# question wraps to two lines.
+EDGE_OPEN = 12
+Q_EDGE = "Should I drop the arm64 musl target, or keep building it on the slow runner for now?"
+
+
+def edge(s, n):
+    harbor = s.session("harbor", current=True)
+    s.agent(harbor, "laptop", "FORGE", "Rebuild the release pipeline", "waiting_input", 14 * 60, "Opus 5.5", Q_EDGE)
+    s.agent(harbor, "book", "HARBOR", "Draft the 0.9 changelog", "working", 31 * 60, "Fable 5.2")
+    atlas = s.session("atlas")
+    s.agent(atlas, "puzzle", "ATLAS", "Migrate tile cache to zstd", "working", 2 * 3600, "Fable 5.2")
+    drift = s.session("drift")
+    for i in range(n):
+        s.agent(drift, "leaf", f"D{i + 1}", f"Idle task {i + 1}", "idle", 3600 + i, "Opus 5.5")
+
+
 SCENARIOS = {"typical": typical, "crowded": crowded, "quiet": quiet, "empty": empty, "working": working,
-             "waiting": waiting, "unseen": unseen, "hostoff": hostoff}
+             "waiting": waiting, "unseen": unseen, "hostoff": hostoff, "reallike": reallike,
+             "edge-open": lambda s: edge(s, EDGE_OPEN), "edge-quiet": lambda s: edge(s, EDGE_OPEN + 1)}
 
 if __name__ == "__main__":
     name, pid, start = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
