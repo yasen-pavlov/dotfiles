@@ -39,7 +39,7 @@ To undo: remove `muty/tern:bar` from the bar, disable the plugin, and
 
 | Entry | What | How to open |
 | --- | --- | --- |
-| `bar` (widget) | The capsule. Names the agent that has waited longest in a chip (diamond, its glyph, tag, age) that gets louder with the wait: outline under 5 min, tinted 5–14 min, solid from 15 min. Other waiters are `+N`; working agents an arc and a count; unseen items a dot and a count (a red × when one of them failed); a disconnected remote host a slashed ring and its name | Add `muty/tern:bar` to a bar section |
+| `bar` (widget) | The capsule. Names the agent that has waited longest in a chip (diamond, its glyph, tag, age) that gets louder with the wait: outline under 5 min, tinted 5–14 min, solid from 15 min. Other waiters are `+N`; working agents an arc and a count; unseen items a dot and a count (a red × when one of them failed) | Add `muty/tern:bar` to a bar section |
 | `panel` (panel) | "Needs you" cards on top, longest first, with the question; then the sessions in Tern's order. It folds only when the list doesn't fit: first idle agents you've seen go into their session's "N quiet" (the list may then scroll a little, up to a quarter of its height), and only if it is longer still do sessions shrink to counts and quiet ones share a line. A session you fold or unfold yourself stays that way | Left click on the capsule |
 | `sheet` (panel) | The triage sheet: one waiter at a time with the whole question, then the unseen items | `noctalia msg panel-toggle muty/tern:sheet` (bind it to Super+U) |
 | `menu` (panel) | The capsule's right-click menu | Right click on the capsule |
@@ -55,7 +55,8 @@ To undo: remove `muty/tern:bar` from the bar, disable the plugin, and
 | No window open | Toggle the panel | Start Tern | Start Tern · Start with a new agent… | — |
 | Bridge missing, or update needed | Toggle the panel (it shows the fix) | Toggle the panel | Open panel · Settings | — |
 
-The tooltip lists Waiting, Working, Unseen and Hosts. It never shows a message.
+The tooltip lists Waiting, Working, Unseen and Hosts; a disconnected remote host is marked in
+Hosts. It never shows a message.
 
 ### Keys in the panel
 

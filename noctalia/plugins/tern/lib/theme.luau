@@ -85,8 +85,6 @@ function M.colors()
     c.rowActive = "#ECEFF1"
     c.line = "#CFD8DC"
   end
-  -- Inner fill of the capsule while it shows a count (board 2, bright-wallpaper fix).
-  c.capsuleInk = "surface/0.88"
   return c
 end
 
@@ -94,7 +92,6 @@ end
 -- units (pass through M.fontSize).
 M.size = {
   -- Geometry (final pixels).
-  capsuleH = 28,
   chipH = 22,
   chipRadius = 6,
   chipPad = 7,

@@ -11,8 +11,8 @@
 -- the next render.
 --
 -- Shapes: diamond (waiting), arc (working, static) and spin0..3 (spinner frames), dot
--- (unseen), ring (idle), cross (failed), square (exited), prompt (running shell), slash (host
--- disconnected), pause (interrupt), mark / mark-outline (not running) / mark-window (closed).
+-- (unseen), ring (idle), cross (failed), square (exited), prompt (running shell), pause
+-- (interrupt), mark / mark-outline (not running) / mark-window (closed).
 
 local theme = require("./theme.luau")
 

@@ -14,7 +14,8 @@
 --   working, unseen   counts; failed: an unseen item failed (the dot becomes a ×),
 --             failedCount: how many
 --   hosts     names of every host; hostsOff: remote hosts that are not connected
---   ink       a count or the chip shows (the capsule gets its 88 % inner fill)
+--   active    the chip or a working or unseen count shows (the solid mark is drawn in text
+--             colour instead of quiet)
 -- }
 
 local model = require("./model.luau")
@@ -98,7 +99,7 @@ function M.derive(link, nowSec, cursor)
     failedCount = 0,
     hosts = {},
     hostsOff = {},
-    ink = false,
+    active = false,
   }
   if status == "not_running" or status == "update" or status == nil then
     m.look, m.mark = "off", "outline"
@@ -108,7 +109,7 @@ function M.derive(link, nowSec, cursor)
   if status ~= "live" then
     m.look, m.mark = "closed", "window"
     m.working = counts.working or 0
-    m.ink = m.working > 0
+    m.active = m.working > 0
     return m
   end
   local waiting = M.waiters(link.rows)
@@ -130,7 +131,7 @@ function M.derive(link, nowSec, cursor)
     end
   end
   m.hosts, m.hostsOff = hostsOf(link)
-  m.ink = m.chip ~= nil or m.working > 0 or m.unseen > 0 or #m.hostsOff > 0
+  m.active = m.chip ~= nil or m.working > 0 or m.unseen > 0
   return m
 end
 

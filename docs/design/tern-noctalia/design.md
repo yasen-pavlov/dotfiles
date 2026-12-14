@@ -85,3 +85,5 @@ Lead rendered all nine boards locally (renders kept outside the repo); no overfl
 
 - Text sizes on the boards are Noctalia units, not screen pixels: everything textual is 1.2× the drawn size (tags 13.2 px, row titles 15.6 px, questions 16.8 px; bar counts 15.6 px like the neighbouring widgets). Panel 500 × 960, sheet 720 × 360. Shapes and the mark keep their pixel sizes.
 - Folding departs from boards 3 and 4: no fixed "past ~16 rows". Every agent is listed when the list fits; idle-and-seen agents fold into "N quiet" only when it does not; sessions collapse to counts only when the folded list would scroll by more than a quarter of the list area. A fold or unfold by hand sticks.
+- Capsule background departs from board 2: no inner fill. The 88 % `surface` fill behind counts (the bright-wallpaper fix) made the capsule darker than every neighbouring widget, so it is gone and the capsule has the bar's own widget background. The waiting chip keeps its opaque fill.
+- Bar state 8 (remote host disconnected) is not drawn: a notebook host is disconnected most of the time, so a slashed ring with its name was noise. The tooltip's Hosts row still marks a disconnected host.

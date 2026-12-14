@@ -114,7 +114,7 @@ function render()
   elseif m.mark == "window" then
     table.insert(children, assets.image("mark-window", 16, c.text, { key = "mark" }))
   else
-    table.insert(children, assets.image("mark", 16, m.ink and c.text or c.quiet, { key = "mark" }))
+    table.insert(children, assets.image("mark", 16, m.active and c.text or c.quiet, { key = "mark" }))
   end
   if m.plus > 0 then
     table.insert(children, ui.label({
@@ -134,12 +134,6 @@ function render()
       count(m.unseen, color),
     }))
   end
-  for _, host in ipairs(m.hostsOff) do
-    table.insert(children, ui.row({ key = "off-" .. host, gap = px(3), align = "center" }, {
-      assets.image("slash", 11, c.quiet),
-      ui.label({ text = host, fontSize = fs(S.age), color = c.quiet }),
-    }))
-  end
 
   local vertical = barWidget.isVertical()
   local container = vertical and ui.column or ui.row
@@ -147,14 +141,7 @@ function render()
   -- redraws nothing while nobody waits.
   renders += 1
   noctalia.state.set("bar", { renders = renders, signature = signature })
-  barWidget.render(container({
-    gap = px(6),
-    align = "center",
-    fill = m.ink and c.capsuleInk or nil,
-    radius = m.ink and px(S.chipRadius + 2) or nil,
-    paddingH = m.ink and px(3) or nil,
-    height = m.ink and px(S.capsuleH - 4) or nil,
-  }, children))
+  barWidget.render(container({ gap = px(6), align = "center" }, children))
   barWidget.setTooltip(barmodel.tooltip(m))
 end
 
